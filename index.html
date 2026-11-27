@@ -1,0 +1,3601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Silver Pines — 100% Checklist</title>
+  <style>
+    :root {
+      --bg: #120f1d;
+      --surface: #1d1830;
+      --surface-hover: #272040;
+      --border: #362c59;
+      --text: #f3effa;
+      --muted: #a69ec2;
+      --accent: #a855f7;
+      --gold: #facc15;
+      --danger: #f43f5e;
+      --green: #10b981;
+      --sky: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 4rem;
+    }
+
+    header {
+      background: linear-gradient(180deg, #24193d 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1rem 0.9rem;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    @media (max-width: 760px), (max-height: 600px) { header { position: static; } }
+
+
+    .top-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 1rem; margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em;
+      display: flex; align-items: center; gap: 0.5rem;
+    }
+
+    h1 span.badge {
+      font-size: 0.75rem; background: var(--accent); color: #fff;
+      padding: 0.15rem 0.5rem; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+
+    h1 span.version { font-size: 0.75rem; font-weight: 600; color: var(--muted); margin-left: 0.35rem; }
+
+    .top-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+
+    button.btn-secondary {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 0.55rem 0.85rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button.btn-secondary:hover { background: var(--surface-hover); border-color: var(--accent); }
+
+    button.reset-btn {
+      background: transparent; border: 1px solid #5c2838; color: #fda4af;
+      padding: 0.55rem 0.9rem; border-radius: 8px; font-size: 0.85rem; cursor: pointer;
+      transition: background 0.15s;
+    }
+    button.reset-btn:hover { background: rgba(244, 63, 94, 0.15); }
+
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 0.5rem; margin-bottom: 0.8rem;
+    }
+    .how-row { align-items: flex-start; }
+    .how-list { display: flex; flex-direction: column; gap: 0.2rem; font-size: 0.82rem; color: var(--muted); }
+    .how-line b { color: var(--text, inherit); }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 0.45rem 0.7rem; }
+    .stat-label { font-size: 0.66rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    .stat-value { font-size: 1.02rem; font-weight: 700; margin-top: 0.05rem; }
+    .stat-value.steps { color: var(--sky); }
+    .stat-value.gear { color: var(--green); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+
+    input[type="search"], select {
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 0.55rem 0.85rem; border-radius: 8px; font-size: 0.9rem; outline: none;
+    }
+    input[type="search"] { flex: 1; min-width: 210px; }
+    input[type="search"]:focus, select:focus { border-color: var(--accent); }
+
+    .filter-toggle {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      background: var(--surface); border: 1px solid var(--border); color: var(--text);
+      padding: 0.5rem 0.85rem; border-radius: 8px; font-size: 0.88rem; font-weight: 600;
+      cursor: pointer; user-select: none; transition: background 0.15s, border-color 0.15s;
+    }
+    .filter-toggle:hover { background: var(--surface-hover); border-color: var(--green); }
+
+    .filter-toggle input[type="checkbox"], .inv-item input[type="checkbox"] {
+      appearance: none; width: 18px; height: 18px; min-width: 18px;
+      border: 2px solid var(--green); border-radius: 5px;
+      display: grid; place-content: center; background: #120f1d; cursor: pointer;
+    }
+    .filter-toggle input[type="checkbox"]:checked, .inv-item input[type="checkbox"]:checked {
+      background: var(--green); border-color: var(--green);
+    }
+    .filter-toggle input[type="checkbox"]:checked::after, .inv-item input[type="checkbox"]:checked::after {
+      content: "✓"; color: #052e16; font-weight: 900; font-size: 12px;
+    }
+
+    .inventory-panel {
+      margin-top: 1.5rem; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 1rem 1.15rem;
+    }
+    .inventory-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 0.75rem; margin-bottom: 0.85rem; padding-bottom: 0.55rem; border-bottom: 1px solid var(--border);
+    }
+    .inventory-title { font-size: 1.1rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+    .inventory-actions { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .inv-group-title {
+      font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+      margin: 0.75rem 0 0.45rem; font-weight: 700;
+    }
+    .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr)); gap: 0.45rem; }
+    .inv-text { display: flex; flex-direction: column; gap: 0.15rem; min-width: 0; }
+    .inv-label { font-weight: 600; }
+    .inv-how { font-size: 0.74rem; color: var(--muted); line-height: 1.3; }
+    .inv-jump { font-size: 0.72rem; }
+    .inv-jump a { color: var(--accent); text-decoration: underline dotted; }
+    .inv-item {
+      display: flex; align-items: center; gap: 0.55rem; background: #151124;
+      border: 1px solid #2b2247; border-radius: 8px; padding: 0.5rem 0.65rem;
+      font-size: 0.86rem; cursor: pointer; user-select: none; transition: border-color 0.15s, background 0.15s;
+    }
+    .inv-item:hover { background: #211a38; border-color: var(--accent); }
+    .inv-item.owned { border-color: rgba(16, 185, 129, 0.55); background: rgba(16, 185, 129, 0.08); }
+
+    .section-title {
+      font-size: 1.2rem; font-weight: 700; margin: 2rem 0 0.75rem; padding-bottom: 0.4rem;
+      border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;
+    }
+    .section-count { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
+
+    .checklist { display: grid; gap: 0.65rem; }
+
+    .item {
+      display: flex; align-items: flex-start; gap: 0.85rem; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 10px; padding: 0.9rem 1rem;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+    }
+    .item:hover { background: var(--surface-hover); border-color: var(--accent); }
+    .item.checked { opacity: 0.62; background: #161224; }
+    .item.checked .item-title { text-decoration: line-through; color: var(--muted); }
+
+    .item input[type="checkbox"].main-check {
+      appearance: none; width: 22px; height: 22px; min-width: 22px;
+      border: 2px solid var(--accent); border-radius: 6px; margin-top: 2px;
+      display: grid; place-content: center; cursor: pointer; background: #120f1d;
+    }
+    .item input[type="checkbox"].main-check:checked { background: var(--green); border-color: var(--green); }
+    .item input[type="checkbox"].main-check:checked::after { content: "✓"; color: #052e16; font-weight: 900; font-size: 14px; }
+
+    .item-body { flex: 1; min-width: 0; }
+    .item-header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; margin-bottom: 0.35rem; }
+    .item-title { font-weight: 700; font-size: 1rem; cursor: pointer; }
+
+    .tag { font-size: 0.72rem; padding: 0.12rem 0.5rem; border-radius: 6px; font-weight: 600; background: #2b2347; color: #d8b4fe; }
+    .tag.day { background: rgba(56, 189, 248, 0.15); color: var(--sky); }
+    .tag.tod { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; }
+    .tag.song, .tag.gear, .tag.bottle { background: rgba(56, 189, 248, 0.15); color: var(--sky); }
+    .tag.puzzle, .tag.boss, .tag.ending { background: rgba(244, 63, 94, 0.15); color: #fda4af; }
+    .tag.key, .tag.weapon, .tag.quest { background: rgba(250, 204, 21, 0.15); color: var(--gold); }
+    .tag.map, .tag.coffee, .tag.bag { background: rgba(56, 189, 248, 0.15); color: var(--sky); }
+    .tag.memento, .tag.shard, .tag.achievement { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; }
+    .spoiler { background: #2b2247; border: 1px dashed #6b5aa8; color: #c4b5fd; border-radius: 5px; padding: 0 0.45rem; font-size: 0.8rem; cursor: pointer; }
+    .spoiled { background: rgba(250, 204, 21, 0.12); color: #fde68a; border-radius: 4px; padding: 0 0.25rem; }
+    .tag.ready { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
+    .tag.missing { background: rgba(244, 63, 94, 0.15); color: #fda4af; }
+    .tag.chain { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+
+    .item-desc { font-size: 0.92rem; color: #d4cee8; }
+
+    .req-block { margin-top: 0.55rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.82rem; }
+    .req-row { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+    .req-label { color: var(--muted); font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.05em; margin-right: 0.2rem; }
+    .gear-chip { padding: 0.1rem 0.45rem; border-radius: 5px; font-weight: 600; font-size: 0.76rem; }
+    .gear-chip.have { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .gear-chip.need { background: rgba(244, 63, 94, 0.1); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35); }
+    .cond-text { color: #e2dcf5; }
+
+    .item-meta { margin-top: 0.5rem; font-size: 0.82rem; color: #cbd5e1; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+    .item-meta a { color: #c084fc; text-decoration: none; font-weight: 600; }
+    .item-meta a:hover { text-decoration: underline; }
+
+    .toggle-steps-btn {
+      background: #251d40; border: 1px solid #433670; color: #e9d5ff; font-size: 0.78rem; font-weight: 600;
+      padding: 0.22rem 0.6rem; border-radius: 6px; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    .toggle-steps-btn:hover { background: #312654; border-color: var(--accent); }
+
+    .sub-checklist {
+      margin-top: 0.65rem; padding: 0.65rem 0.8rem; background: #141022; border: 1px solid #2c234a;
+      border-radius: 8px; display: none; flex-direction: column; gap: 0.5rem;
+    }
+    .sub-checklist.open { display: flex; }
+
+    .sub-item { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.86rem; color: #ddd6fe; cursor: pointer; user-select: none; }
+    .sub-item .step-num { color: var(--sky); font-weight: 700; min-width: 1.4rem; }
+    .sub-item.done span.step-text { text-decoration: line-through; color: var(--muted); }
+
+    .sub-item input[type="checkbox"].sub-check {
+      appearance: none; width: 16px; height: 16px; min-width: 16px; border: 1.5px solid var(--sky);
+      border-radius: 4px; margin-top: 3px; display: grid; place-content: center; cursor: pointer; background: #120f1d;
+    }
+    .sub-item input[type="checkbox"].sub-check:checked { background: var(--sky); border-color: var(--sky); }
+    .sub-item input[type="checkbox"].sub-check:checked::after { content: "✓"; color: #082f49; font-weight: 900; font-size: 11px; }
+
+    .tip-box {
+      margin-top: 0.3rem; padding: 0.45rem 0.65rem; border-left: 3px solid var(--gold);
+      background: rgba(250, 204, 21, 0.06); font-size: 0.82rem; color: #fde68a; border-radius: 0 6px 6px 0;
+    }
+
+    .empty-state { text-align: center; padding: 3rem 1rem; color: var(--muted); }
+
+    .view-tabs { display: flex; gap: 0.35rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+    .view-tabs button {
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
+      padding: 0.45rem 1rem; border-radius: 999px; font-size: 0.88rem; font-weight: 700; cursor: pointer;
+    }
+    .view-tabs button.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    .tag.bottle { background: rgba(56, 189, 248, 0.15); color: var(--sky); }
+    .tag.now { background: rgba(250, 204, 21, 0.2); color: var(--gold); }
+    .tag.cycle { background: rgba(251, 146, 60, 0.15); color: #fdba74; }
+    .tag.note { background: rgba(250, 204, 21, 0.12); color: #fde68a; }
+
+    .link-chip {
+      padding: 0.1rem 0.45rem; border-radius: 5px; font-weight: 600; font-size: 0.76rem; cursor: pointer;
+      background: rgba(168, 85, 247, 0.12); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.35);
+    }
+    .link-chip:hover { border-color: var(--accent); background: rgba(168, 85, 247, 0.25); }
+    .link-chip.done { opacity: 0.55; text-decoration: line-through; }
+    .step-link { color: var(--accent); text-decoration: underline; cursor: pointer; }
+    .gear-chip.clickable { cursor: pointer; text-decoration: underline dotted; }
+    .when-chip { padding: 0.1rem 0.45rem; border-radius: 5px; font-size: 0.76rem; background: rgba(56, 189, 248, 0.1); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.3); }
+
+    .region-progress { height: 5px; background: #2b2247; border-radius: 999px; overflow: hidden; margin: -0.45rem 0 0.8rem; }
+    .region-progress > div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); }
+
+    .notes-box {
+      width: 100%; margin-top: 0.55rem; min-height: 64px; resize: vertical; background: #141022; color: var(--text);
+      border: 1px solid #2c234a; border-radius: 8px; padding: 0.5rem 0.65rem; font: inherit; font-size: 0.85rem;
+    }
+    .notes-box:focus { outline: none; border-color: var(--gold); }
+
+    .counter { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; }
+    .counter button {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid #433670; background: #251d40;
+      color: #e9d5ff; font-weight: 800; cursor: pointer;
+    }
+    .counter button:hover { border-color: var(--accent); }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 1.25rem; transform: translateX(-50%) translateY(150%); visibility: hidden;
+      background: #2a2145; border: 1px solid var(--accent); color: var(--text); padding: 0.65rem 0.9rem;
+      border-radius: 10px; font-size: 0.88rem; z-index: 200; transition: transform 0.2s, visibility 0.2s; max-width: 92vw;
+      display: flex; gap: 0.75rem; align-items: center; box-shadow: 0 8px 30px rgba(0,0,0,0.45);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); visibility: visible; }
+    .toast button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 0.3rem 0.7rem; font-weight: 700; cursor: pointer; }
+    [role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    .item.flash { animation: flash 1.6s ease-out; }
+    @keyframes flash { 0% { box-shadow: 0 0 0 3px var(--gold); } 100% { box-shadow: 0 0 0 0 transparent; } }
+
+    .container { padding: 0 1rem; max-width: 1100px; margin: 0 auto; }
+    header .container { padding: 0; }
+    /* main.container */
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <div class="top-bar">
+      <h1>Silver Pines <span class="badge">Checklist</span> <span class="version" id="app-version"></span></h1>
+      <div class="top-actions">
+        <button class="btn-secondary" onclick="toggleInventoryPanel()">Toggle Collected Items</button>
+        <button class="btn-secondary" onclick="toggleAllSteps(true)">Expand All Steps</button>
+        <button class="btn-secondary" onclick="toggleAllSteps(false)">Collapse All Steps</button>
+        <button class="btn-secondary" onclick="exportProgress()">Export Progress</button>
+        <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Import Progress</button>
+        <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importProgress(this)" />
+        <button class="reset-btn" onclick="resetProgress()">Reset All Checkmarks</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" id="stats"></div>
+
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search item, location, step, or required item..." oninput="render()" />
+      <select id="type-filter" onchange="render()"></select>
+      <select id="area-filter" onchange="render()"></select>
+      <select id="status-filter" onchange="render()">
+        <option value="all">Show All</option>
+        <option value="unchecked">Uncollected Only</option>
+        <option value="checked">Collected Only</option>
+      </select>
+      <select id="sort-mode" onchange="onSortChange()">
+        <option value="default">Sort: Game order</option>
+        <option value="closest">Sort: Closest to done</option>
+      </select>
+      <select id="group-mode" onchange="onGroupChange()">
+        <option value="area">Group: By area</option>
+        <option value="type">Group: By category</option>
+      </select>
+      <label class="filter-toggle" title="Show only cards whose required items you have ticked">
+        <input type="checkbox" id="owned-only-filter" onchange="render()" />
+        <span>Items I Have On Me</span>
+      </label>
+      <label class="filter-toggle" title="Hide cards you've already marked as completed">
+        <input type="checkbox" id="hide-completed-filter" onchange="onHideCompletedChange()" />
+        <span>Hide Completed</span>
+      </label>
+      <label class="filter-toggle" title="Show codes, solutions and endings without clicking">
+        <input type="checkbox" id="show-spoilers" onchange="onSpoilersChange()" />
+        <span>Show Spoilers</span>
+      </label>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <section class="inventory-panel" id="inventory-panel">
+    <div class="inventory-header">
+      <div class="inventory-title">
+        <span>Collected Keys &amp; Items</span>
+        <span class="tag ready" id="owned-summary">0 on hand</span>
+      </div>
+      <div class="inventory-actions">
+        <button type="button" class="btn-secondary" onclick="setAllGear(true)">Check All</button>
+        <button type="button" class="btn-secondary" onclick="setAllGear(false)">Clear All</button>
+      </div>
+    </div>
+    <div id="inventory-grid-container"></div>
+  </section>
+</div>
+
+<main class="container" id="app"></main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script id="data">
+// Bump this on each release; it is shown next to the title and saved in exports.
+const APP_VERSION = "0.7.0";
+
+// Things you carry that other cards need. "how" is only for gear with no card.
+const GEAR_ITEMS = [
+  { id: "g_tunnel_won", group: "Fights won", label: "Fight won — Outskirts Tunnel" },
+  { id: "g_deputy_won", group: "Fights won", label: "Fight won — Sheriff's Office Hall" },
+  { id: "g_4b_won", group: "Fights won", label: "Fight won — Apartment 4B" },
+  { id: "g_hall_won", group: "Fights won", label: "Fight won — Town Hall" },
+  { id: "g_valve_won", group: "Fights won", label: "Fight won — Sewer Valve B" },
+  { id: "g_sheriff_won", group: "Fights won", label: "Fight won — Sewer Main Gate" },
+  { id: "g_church_won", group: "Fights won", label: "Fight won — Church" },
+  { id: "g_driver_won", group: "Fights won", label: "Fight won — Stage 1" },
+  { id: "g_tree_won", group: "Fights won", label: "Fight won — Beyond the Red Door" },
+  { id: "g_coffin_open", group: "Progress", label: "Coffin Room Opened" },
+  { id: "g_four_shards", group: "Collections", label: "4 vessel shards", how: "Ticks itself when four shard cards are ticked." },
+  { id: "g_gold_ring", group: "Keys and key items", label: "Ring Box opened" },
+  { id: "g_all_mementos", group: "Collections", label: "All 25 mementos", how: "Ticks itself when every one of those cards is ticked." },
+  { id: "g_all_maps", group: "Collections", label: "All 11 maps", how: "Ticks itself when every one of those cards is ticked." },
+  { id: "g_all_bags", group: "Collections", label: "All 9 Hip Bags", how: "Ticks itself when every one of those cards is ticked." },
+  { id: "g_all_coffee", group: "Collections", label: "All 7 coffee machines", how: "Ticks itself when every one of those cards is ticked." },
+  { id: "g_all_shards", group: "Collections", label: "All 16 vessel shards", how: "Ticks itself when every one of those cards is ticked." },
+  { id: "g_motel_gate", group: "Progress", label: "Motel Gate Opened" },
+  { id: "g_sheriff_open", group: "Progress", label: "Sheriff's Office Opened" },
+  { id: "g_union_open", group: "Progress", label: "Union Apartments Opened" },
+  { id: "g_sluice", group: "Progress", label: "Sluice Gate Opened" },
+  { id: "g_cable_car", group: "Progress", label: "Cable Car Running" },
+  { id: "g_mt_exit", group: "Progress", label: "Top Station Exit Opened" },
+  { id: "g_audio", group: "Progress", label: "Audio Panel Wired" },
+  { id: "g_red_door", group: "Progress", label: "Red Door Opened" },
+  { id: "g_bloodied_key", group: "Progress", label: "Bloodied Key" },
+  { id: "g_diner_key", group: "Keys and key items", label: "Diner Key" },
+  { id: "g_car_key", group: "Keys and key items", label: "Car Key" },
+  { id: "g_ring_box", group: "Keys and key items", label: "Locked Ring Box" },
+  { id: "g_underpass_key", group: "Keys and key items", label: "Underpass Key" },
+  { id: "g_checkin_key", group: "Keys and key items", label: "Check-in Key" },
+  { id: "g_fuse_40a", group: "Keys and key items", label: "Electrical Fuse (40A) — Motel" },
+  { id: "g_poolside_key", group: "Keys and key items", label: "Poolside Key" },
+  { id: "g_grizzly_card", group: "Keys and key items", label: "Grizzly Suite Keycard" },
+  { id: "g_cleaning", group: "Keys and key items", label: "Cleaning Solution" },
+  { id: "g_door_knob", group: "Keys and key items", label: "Door Knob" },
+  { id: "g_ferry_key", group: "Keys and key items", label: "Ferry Office Key" },
+  { id: "g_motel_room_key", group: "Keys and key items", label: "Motel Room Key (Room 3)" },
+  { id: "g_motel_car_key", group: "Keys and key items", label: "Motel Car Key" },
+  { id: "g_gear_box", group: "Keys and key items", label: "Gear Box" },
+  { id: "g_fuse_20a", group: "Keys and key items", label: "Electrical Fuse (20A)" },
+  { id: "g_quiet_hour_key", group: "Keys and key items", label: "Quiet Hour Key" },
+  { id: "g_projector_key", group: "Keys and key items", label: "Projector Room Key" },
+  { id: "g_bird_statuettes", group: "Keys and key items", label: "Bird Statuettes (3)" },
+  { id: "g_broken_plaque", group: "Keys and key items", label: "Broken Plaque" },
+  { id: "g_bridge_key", group: "Keys and key items", label: "Riverside Bridge Key" },
+  { id: "g_bowling_key", group: "Keys and key items", label: "Bowling Car Key" },
+  { id: "g_gate_key", group: "Keys and key items", label: "Gate Key" },
+  { id: "g_bathroom_key", group: "Keys and key items", label: "Bathroom Key" },
+  { id: "g_basement_key", group: "Keys and key items", label: "Basement Key" },
+  { id: "g_lockup_key", group: "Keys and key items", label: "Evidence Lockup Key" },
+  { id: "g_north_key", group: "Keys and key items", label: "North Wing Key" },
+  { id: "g_armory_key", group: "Keys and key items", label: "Armory Key" },
+  { id: "g_locker_key", group: "Keys and key items", label: "Locker Key" },
+  { id: "g_metal_handle", group: "Keys and key items", label: "Metal Handle" },
+  { id: "g_weapon_case_key", group: "Keys and key items", label: "Weapon Case Key" },
+  { id: "g_utility_case", group: "Keys and key items", label: "Weapon Utility Case" },
+  { id: "g_badge", group: "Keys and key items", label: "Badge 0013" },
+  { id: "g_license_plate", group: "Keys and key items", label: "License Plate" },
+  { id: "g_bell_a", group: "Keys and key items", label: "Cable Station Bell A" },
+  { id: "g_utility_key", group: "Keys and key items", label: "Utility Building Key" },
+  { id: "g_laundry_tokens", group: "Keys and key items", label: "Laundry Tokens (4)" },
+  { id: "g_level3_key", group: "Keys and key items", label: "Union Level 3 Key" },
+  { id: "g_floor4_button", group: "Keys and key items", label: "Floor 4 Button" },
+  { id: "g_4b_key", group: "Keys and key items", label: "Apartment 4B Key" },
+  { id: "g_gasoline", group: "Keys and key items", label: "Gasoline" },
+  { id: "g_bell_d", group: "Keys and key items", label: "Cable Station Bell D" },
+  { id: "g_th_office_key", group: "Keys and key items", label: "Town Hall Office Key" },
+  { id: "g_masks", group: "Keys and key items", label: "Statue Masks (3)" },
+  { id: "g_bell_f", group: "Keys and key items", label: "Cable Station Bell F" },
+  { id: "g_flower_key", group: "Keys and key items", label: "Flower Shop Key" },
+  { id: "g_family_key", group: "Keys and key items", label: "Funeral Home Family Key" },
+  { id: "g_attic_key", group: "Keys and key items", label: "Attic Key" },
+  { id: "g_cemetery_key", group: "Keys and key items", label: "Cemetery Key" },
+  { id: "g_cubes", group: "Keys and key items", label: "Metal Cubes (3)" },
+  { id: "g_bell_b", group: "Keys and key items", label: "Cable Station Bell B" },
+  { id: "g_confession_key", group: "Keys and key items", label: "Confession Key" },
+  { id: "g_cog", group: "Keys and key items", label: "Heavy Mechanical Cog" },
+  { id: "g_sewer_key", group: "Keys and key items", label: "Sewer Key" },
+  { id: "g_bell_e", group: "Keys and key items", label: "Cable Station Bell E" },
+  { id: "g_pet_clinic_key", group: "Keys and key items", label: "Pet Clinic Key" },
+  { id: "g_fuses_mt", group: "Keys and key items", label: "Two 40A Fuses — Mt. Siah Kopa" },
+  { id: "g_backdoor_key", group: "Keys and key items", label: "Backdoor Key" },
+  { id: "g_stage_key", group: "Keys and key items", label: "Stage 1 Key" },
+  { id: "g_tower_key", group: "Keys and key items", label: "Tower Key" },
+  { id: "g_lenses", group: "Keys and key items", label: "Cyan, Magenta and Yellow Lenses" },
+  { id: "g_rotary_dial", group: "Keys and key items", label: "Rotary Dial" },
+  { id: "g_box_cutter", group: "Weapons and tools", label: "Box Cutter" },
+  { id: "g_snub", group: "Weapons and tools", label: "Snub .38 Revolver" },
+  { id: "g_pool_net", group: "Weapons and tools", label: "Pool Net" },
+  { id: "g_w500", group: "Weapons and tools", label: "W-500 Shotgun" },
+  { id: "g_nailgun", group: "Weapons and tools", label: "Nailgun" },
+  { id: "g_bat", group: "Weapons and tools", label: "Baseball Bat" },
+  { id: "g_double_barrel", group: "Weapons and tools", label: "Double Barrel Shotgun" },
+  { id: "g_double_action", group: "Weapons and tools", label: "Double Action Mechanism" },
+  { id: "g_north_star", group: "Weapons and tools", label: "The North Star" },
+  { id: "g_flashlight", group: "Weapons and tools", label: "Flashlight" },
+  { id: "g_blade", group: "Weapons and tools", label: "Blade" },
+  { id: "g_crowbar", group: "Weapons and tools", label: "Crowbar" },
+  { id: "g_model7", group: "Weapons and tools", label: "Model 7 Rifle" },
+  { id: "g_six_shot", group: "Weapons and tools", label: "Six-Shot Cylinder" },
+  { id: "g_1911", group: "Weapons and tools", label: "1911 Service Pistol" },
+  { id: "g_tongs", group: "Weapons and tools", label: "Fireplace Tongs" },
+  { id: "g_manhole_key", group: "Weapons and tools", label: "Manhole Cover Key" },
+  { id: "g_sledgehammer", group: "Weapons and tools", label: "Sledgehammer" },
+  { id: "g_crank", group: "Weapons and tools", label: "Crank Handle" },
+  { id: "g_carbine", group: "Weapons and tools", label: "S-1 Carbine" },
+  { id: "g_smg", group: "Weapons and tools", label: "Swedish K SMG" },
+  { id: "g_shovel", group: "Weapons and tools", label: "Shovel" },
+  { id: "g_laser", group: "Weapons and tools", label: "Attachable Laser Sight" },
+  { id: "g_pipe_bomb", group: "Weapons and tools", label: "Pipe Bomb" },
+  { id: "g_magnum", group: "Weapons and tools", label: ".44 Magnum" },
+  { id: "g_scope", group: "Weapons and tools", label: "Rifle Scope" },
+  { id: "g_mag_tube", group: "Weapons and tools", label: "Extended Magazine Tube" },
+  { id: "g_ext_mag", group: "Weapons and tools", label: "Extended Magazine (1911)" },
+  { id: "g_weapon_kit", group: "Weapons and tools", label: "Compact Weapon Kit (2)" },
+  { id: "g_wire_cutter", group: "Weapons and tools", label: "Wire Cutter" },
+  { id: "g_switchblade", group: "Weapons and tools", label: "Switchblade" },
+  { id: "g_omega", group: "Weapons and tools", label: "Omega Rifle" },
+  { id: "g_glass_shard", group: "Mementos", label: "Sea Polished Glass Shard" }
+];
+
+const GS = "https://www.gamespew.com/2026/10/silver-pines-walkthrough/";
+const VG = "https://vgtimes.com/guides/170838-silver-pines-walkthrough-all-puzzles-codes-and-key-items.html";
+const NS = "https://www.neoseeker.com/silver-pines/";
+const BA = "https://bonus-action.com/guides/silver-pines-walkthrough-all-puzzles-codes-key-locations/";
+
+// [[?text]] is a spoiler, hidden until clicked. [[id|text]] links to a card.
+const ITEMS = [
+  { id: "k1", type: "key", area: "Miner Diner",
+    title: "Diner Key",
+    requiresGear: [],
+    req: "Nothing. This is the start of the game.",
+    guide: BA,
+    desc: "Opens the Miner Diner's front door.",
+    steps: [
+      "Take the Car Key from the table where you wake up.",
+      "Go left into the kitchen and inspect the radio on the counter.",
+      "Take the Diner Key from the hanger above the radio.",
+      "Use it on the door on the other side of the dining room to get outside."
+    ]
+  },
+  { id: "k2", type: "key", area: "Miner Diner",
+    title: "Car Key",
+    requiresGear: [],
+    req: "Nothing.",
+    guide: GS,
+    desc: "Opens the trunk of your car.",
+    steps: [
+      "Take it from the table where you wake up.",
+      "Later, use it on your car's trunk to the right of the diner: PI badge, Eddie Velvet photo, camera and dossier."
+    ]
+  },
+  { id: "k3", type: "key", area: "Miner Diner",
+    title: "Locked Ring Box",
+    requiresGear: [],
+    req: "Nothing. Used much later.",
+    guide: BA,
+    desc: "A locked box with a constellation on the lid. Keep it for a side quest.",
+    steps: [
+      "Go into the diner's rest room and take the box from the sink."
+    ]
+  },
+  { id: "k4", type: "key", area: "Silver Pines Outskirts",
+    title: "Underpass Key",
+    requiresGear: ["g_diner_key"],
+    req: "Leave the diner first.",
+    guide: GS,
+    desc: "Opens the gate to the Underpass, the way to Rodney's General Store.",
+    steps: [
+      "Walk to Garth's Pharmacy, up the road past the motel.",
+      "Go into the staff-only back room and take the key from the shelf on the left."
+    ]
+  },
+  { id: "k5", type: "key", area: "Silver Pines Outskirts",
+    title: "Check-in Key",
+    requiresGear: ["g_underpass_key"],
+    req: "Read the note in the motel check-in office first: the clerk has gone to Rodney's General Store.",
+    guide: BA,
+    desc: "Opens the locked chest in the motel check-in office, which holds the guest ledger.",
+    steps: [
+      "Unlock the Underpass gate, crouch through the hole in the fence and follow it to Rodney's General Store.",
+      "Read the calendar and the freezer code note, then enter [[?2311]] on the freezer keypad.",
+      "Go through the freezer to the end room and take the key from the bag on the right.",
+      "An enemy appears: you cannot fight it yet. Dodge past and run out."
+    ]
+  },
+  { id: "k6", type: "key", area: "Crimson Bear Motel",
+    title: "Electrical Fuse (40A) — Motel",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate"],
+    req: "You must be inside the motel gate. The gate code is in the guest ledger and differs in every save.",
+    guide: BA,
+    desc: "Powers the motel's games room.",
+    steps: [
+      "Enter the gift shop and take the stairs down to the basement.",
+      "Go right to the far end and take the fuse from the table.",
+      "Fit it in the fuse box by the Games room and switch the power on."
+    ]
+  },
+  { id: "k7", type: "key", area: "Crimson Bear Motel",
+    title: "Poolside Key",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_fuse_40a", "g_motel_gate"],
+    req: "Power the Games room first.",
+    guide: GS,
+    desc: "Opens the gate to the pool area.",
+    steps: [
+      "In the Games room, take BB pellets from the dispenser.",
+      "Hit every target at the shooting gallery and take the key from the prize dispenser."
+    ]
+  },
+  { id: "k8", type: "key", area: "Crimson Bear Motel",
+    title: "Grizzly Suite Keycard",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_poolside_key", "g_motel_gate"],
+    req: "Expect an enemy in the changing room.",
+    guide: GS,
+    desc: "Opens Eddie's suite.",
+    steps: [
+      "Open the pool gate and save at the payphone.",
+      "Go left into the changing room and take the keycard from the jacket on the wall."
+    ]
+  },
+  { id: "k9", type: "key", area: "Crimson Bear Motel",
+    title: "Cleaning Solution",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_poolside_key", "g_motel_gate"],
+    req: "Guides differ: Bonus Action puts it in Room 5; GameSpew reaches it by dropping into the room below Room 5.",
+    guide: GS,
+    desc: "Cleans the object fished from the pool.",
+    steps: [
+      "Go upstairs and enter Room 5.",
+      "Follow the way through to the room below and take the bottle."
+    ]
+  },
+  { id: "k10", type: "key", area: "Crimson Bear Motel",
+    title: "Door Knob",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_poolside_key", "g_pool_net", "g_cleaning", "g_motel_gate"],
+    req: "Needs the Pool Net and Cleaning Solution.",
+    guide: BA,
+    desc: "Fits the palm tree door in the gift shop basement.",
+    steps: [
+      "Fish the grime-covered object out of the pool grate with the Pool Net.",
+      "Combine it with the Cleaning Solution to get the Door Knob."
+    ]
+  },
+  { id: "k11", type: "key", area: "Crimson Bear Motel",
+    title: "Ferry Office Key",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_door_knob", "g_motel_gate"],
+    req: "Behind the palm tree door.",
+    guide: BA,
+    desc: "Opens the ferry office on the Outskirts shore, and with it the way to Downtown.",
+    steps: [
+      "Fit the Door Knob on the palm tree door in the gift shop basement and watch the scene.",
+      "In the room behind it, take the gondola flyer and the Ferry Office Key from the desk. A memento is here too."
+    ]
+  },
+  { id: "k12", type: "key", area: "Crimson Bear Motel",
+    title: "Motel Room Key (Room 3)",
+    requiresGear: ["g_sledgehammer", "g_fuse_20a"],
+    req: "Needs the ferry working again and the sledgehammer.",
+    guide: BA,
+    desc: "Opens Crimson Bear Room 3.",
+    steps: [
+      "Take the ferry back to the Outskirts. From the ferry landing go left down the road, then head right and smash the wall to the lighthouse with the sledgehammer.",
+      "Climb the long ladder and take the keycard at the top."
+    ]
+  },
+  { id: "k13", type: "key", area: "Crimson Bear Motel",
+    title: "Motel Car Key",
+    requiresGear: ["g_motel_room_key", "g_w500"],
+    req: "Inside Room 3. Needs a gun for the vent.",
+    guide: BA,
+    desc: "Opens the courtyard car's trunk.",
+    steps: [
+      "In Room 3, shoot the vent high on the wall and crawl in.",
+      "Take the key and open the trunk of the car in the motel courtyard."
+    ]
+  },
+  { id: "k14", type: "key", area: "Silver Pines Outskirts",
+    title: "Gear Box",
+    requiresGear: ["g_w500"],
+    req: "Needs the shotgun. The lockbox code comes from the diner plaque and a journal.",
+    guide: BA,
+    desc: "Repairs the boat in the Downtown boathouse.",
+    steps: [
+      "From the first payphone by the diner, find the shed with the Private Property sign and blast its wall.",
+      "Read the journal, then enter [[?1972]] on the lockbox and take the Gear Box."
+    ]
+  },
+  { id: "k15", type: "key", area: "Downtown",
+    title: "Electrical Fuse (20A)",
+    requiresGear: ["g_ferry_key", "g_snub", "g_tunnel_won"],
+    req: "It is the only 20A fuse in the game.",
+    guide: BA,
+    desc: "Repairs the ferry.",
+    steps: [
+      "Find the small ferry ticket office with a TV by the pier payphone.",
+      "Shoot the gap under the TV, crawl in and take the fuse."
+    ]
+  },
+  { id: "k16", type: "key", area: "Downtown",
+    title: "Quiet Hour Key",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "A lockbox key with a cafe tag.",
+    steps: [
+      "Hop the fence to the right of the cable car building and take the key.",
+      "Use it on the lockbox at the back of the Quiet Hour Cafe."
+    ]
+  },
+  { id: "k17", type: "key", area: "Downtown",
+    title: "Projector Room Key",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "Costs $20.",
+    guide: BA,
+    desc: "Opens the cinema projector room.",
+    steps: [
+      "Buy it from the vending machine at the cinema entrance."
+    ]
+  },
+  { id: "k18", type: "key", area: "Downtown",
+    title: "Bird Statuettes (3)",
+    requiresGear: ["g_ferry_key", "g_snub", "g_tunnel_won"],
+    req: "For the cage in the Quiet Hour Cafe.",
+    guide: BA,
+    desc: "Three statuettes that open a reward in the cafe.",
+    steps: [
+      "Red: from the woman barricaded in the green building with the Vet Clinic sign.",
+      "Yellow: on the counter in the cinema.",
+      "Silver: swim to the far edge of town, drop off the cliff edge, shoot the rusted padlock to drop the ladder and climb it."
+    ]
+  },
+  { id: "k19", type: "key", area: "Downtown",
+    title: "Broken Plaque",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Completes the plaque above the bell rack.",
+    steps: [
+      "Pick it up from the bench downstairs in the cable car station."
+    ]
+  },
+  { id: "k20", type: "key", area: "Downtown",
+    title: "Riverside Bridge Key",
+    requiresGear: ["g_ferry_key", "g_broken_plaque", "g_tunnel_won"],
+    req: "None.",
+    guide: GS,
+    desc: "Opens the way to Riverside.",
+    steps: [
+      "Fit the Broken Plaque on the bell rack upstairs in the cable car station.",
+      "Take the key hanging on the hook marked A.",
+      "Use it on the Market Street gate past the Quiet Hour Cafe."
+    ]
+  },
+  { id: "k21", type: "key", area: "Union Apartments",
+    title: "Bowling Car Key",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_flashlight", "g_manhole_key", "g_cog", "g_crank", "g_sluice", "g_sewer_key", "g_sledgehammer", "g_tunnel_won"],
+    req: "Guides differ: GameSpew finds it in a toolbox in the sewers behind a sledgehammer wall; Bonus Action says near the Union flooded basement.",
+    guide: BA,
+    desc: "Opens the bowling car's trunk.",
+    steps: [
+      "Take it from the toolbox behind the breakable wall past the exit steps in the sewers (or, per Bonus Action, near the Union flooded basement).",
+      "Use it on the trunk of the car outside the bowling alley on Silver Road."
+    ]
+  },
+  { id: "k22", type: "key", area: "Riverside",
+    title: "Gate Key",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens the junkyard's rear gate.",
+    steps: [
+      "Go into Dana's Auto Repair workshop at the junkyard.",
+      "Take the key from the small room beyond the gate."
+    ]
+  },
+  { id: "k23", type: "key", area: "Riverside",
+    title: "Bathroom Key",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_gate_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens the station restroom.",
+    steps: [
+      "Cross the riverbank to the Wing Oil gas station.",
+      "Take the key inside, on the right."
+    ]
+  },
+  { id: "k24", type: "key", area: "Sheriff's Office",
+    title: "Basement Key",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_tunnel_won"],
+    req: "Front door code from the tunnel radio.",
+    guide: GS,
+    desc: "Opens the gate to the basement.",
+    steps: [
+      "Tune the radio in the dark Riverside tunnel to [[?86.6]] and note the code.",
+      "Enter [[?1715]] at the Sheriff's Office front door.",
+      "Take the key from the box on the office wall."
+    ]
+  },
+  { id: "k25", type: "key", area: "Sheriff's Office",
+    title: "Evidence Lockup Key",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_tunnel_won"],
+    req: "Solve the painting safe.",
+    guide: BA,
+    desc: "Opens the evidence lockup by the garden.",
+    steps: [
+      "Read the Sheriff's book and find the four paintings.",
+      "Dial [[?15, 7, 3, 10]] on the safe, switching direction each time.",
+      "Take the key from the safe."
+    ]
+  },
+  { id: "k26", type: "key", area: "Sheriff's Office",
+    title: "North Wing Key",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_basement_key", "g_sheriff_open", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens the pantry door in the North Wing.",
+    steps: [
+      "Take it from the key rack in the basement storage room."
+    ]
+  },
+  { id: "k27", type: "key", area: "Sheriff's Office",
+    title: "Armory Key",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_basement_key", "g_sheriff_open", "g_tunnel_won"],
+    req: "Bring the flashlight.",
+    guide: BA,
+    desc: "Opens the armory.",
+    steps: [
+      "Follow the basement corridor to the holding cells.",
+      "Step into Cell B and take the key from the bed."
+    ]
+  },
+  { id: "k28", type: "key", area: "Sheriff's Office",
+    title: "Locker Key",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_tunnel_won"],
+    req: "Optional.",
+    guide: BA,
+    desc: "Opens one locker.",
+    steps: [
+      "Take it in the parking lot behind the station, by the police car.",
+      "Use it on a locker in the Locker Room."
+    ]
+  },
+  { id: "k29", type: "key", area: "Sheriff's Office",
+    title: "Metal Handle",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_basement_key", "g_snub", "g_sheriff_open", "g_tunnel_won"],
+    req: "Reached from the morgue.",
+    guide: BA,
+    desc: "Opens the second cold storage drawer.",
+    steps: [
+      "Shoot the ceiling vent in the morgue and crawl through to Cell A.",
+      "Take the handle."
+    ]
+  },
+  { id: "k30", type: "key", area: "Sheriff's Office",
+    title: "Weapon Case Key",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_metal_handle", "g_sheriff_open", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Combine it with the Weapon Utility Case.",
+    steps: [
+      "Fit the handle on the cold storage door opposite the body.",
+      "Take the key from the jacket in the drawer."
+    ]
+  },
+  { id: "k31", type: "key", area: "Sheriff's Office",
+    title: "Weapon Utility Case",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_armory_key", "g_crowbar", "g_tunnel_won"],
+    req: "The armory doorway is boarded.",
+    guide: GS,
+    desc: "Holds a revolver upgrade.",
+    steps: [
+      "Break the boards with the crowbar and open the armory.",
+      "Take the locked case."
+    ]
+  },
+  { id: "k32", type: "key", area: "Sheriff's Office",
+    title: "Badge 0013",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_crowbar", "g_sheriff_open", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "A clue for the holding cells.",
+    steps: [
+      "In the morgue, use the crowbar to pry the badge out of the drowned man's mouth."
+    ]
+  },
+  { id: "k33", type: "key", area: "Sheriff's Office",
+    title: "License Plate",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_w500", "g_sheriff_open", "g_basement_key", "g_north_key", "g_tunnel_won"],
+    req: "Needs the shotgun. Guides differ: GameSpew goes out through the North Wing Key door; Bonus Action blasts a barricade.",
+    guide: BA,
+    desc: "A clue for the projector.",
+    steps: [
+      "Blast the barricade to the back alley.",
+      "Pick the plate out of the junk."
+    ]
+  },
+  { id: "k34", type: "key", area: "Sheriff's Office",
+    title: "Cable Station Bell A",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_badge", "g_license_plate", "g_sheriff_open", "g_tunnel_won", "g_deputy_won"],
+    req: "A hard fight starts first.",
+    guide: BA,
+    desc: "One of the cable station's bells.",
+    steps: [
+      "Put the License Plate in the projector and read the message.",
+      "Enter [[?3100]] on the holding cell keypad.",
+      "Survive what follows: [[?the freed deputy becomes a boss]].",
+      "Walk left down Silver Road and take the bell."
+    ]
+  },
+  { id: "k35", type: "key", area: "Union Apartments",
+    title: "Utility Building Key",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "Guides visit the apartments after the Sheriff's Office; whether that is required is unconfirmed. GameSpew takes it from a box on the wall inside the apartments' front door; Bonus Action gets it from the man at the gate.",
+    guide: BA,
+    desc: "Opens the utility building where the intercom switch is.",
+    steps: [
+      "Talk to the man at the Union Apartments gate."
+    ]
+  },
+  { id: "k36", type: "key", area: "Union Apartments",
+    title: "Laundry Tokens (4)",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_flashlight", "g_tunnel_won"],
+    req: "Switch off the intercom broadcast, then ring apartment 4B to get in.",
+    guide: BA,
+    desc: "Pay for the washing machine.",
+    steps: [
+      "Token: on the table in the supervisor's room next to reception.",
+      "Token: in a duffel bag in the basement storage units.",
+      "Token: in a duffel bag in the laundry room.",
+      "Token: on the second floor."
+    ]
+  },
+  { id: "k37", type: "key", area: "Union Apartments",
+    title: "Union Level 3 Key",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_laundry_tokens", "g_union_open", "g_flashlight", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens the third floor.",
+    steps: [
+      "Put all four tokens in the washing machine and take the key when it finishes."
+    ]
+  },
+  { id: "k38", type: "key", area: "Union Apartments",
+    title: "Floor 4 Button",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_level3_key", "g_union_open", "g_flashlight", "g_tunnel_won"],
+    req: "In the supervisor's lockbox, with the 1911.",
+    guide: BA,
+    desc: "Goes in the elevator.",
+    steps: [
+      "Read the four newspaper cutouts and match each tenant to a room.",
+      "Enter [[?1C, 3A, 2A, 3C]] on the lockbox."
+    ]
+  },
+  { id: "k39", type: "key", area: "Union Apartments",
+    title: "Apartment 4B Key",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_floor4_button", "g_union_open", "g_flashlight", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens Alice Baker's flat.",
+    steps: [
+      "Fit the button in the elevator, ride to the roof and take the key next to the diary page."
+    ]
+  },
+  { id: "k40", type: "key", area: "Union Apartments",
+    title: "Gasoline",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_flashlight", "g_level3_key", "g_tunnel_won"],
+    req: "Needs the basement lockbox code, painted over on an apartment wall.",
+    guide: BA,
+    desc: "Combine with an empty bottle for a Molotov.",
+    steps: [
+      "Combine the paint solvent from 2A with a Bottle of Alcohol from the still on the second floor.",
+      "Clean the wall in 1C.",
+      "Enter [[?1525]] on the basement lockbox and take the gasoline from the locker."
+    ]
+  },
+  { id: "k41", type: "key", area: "Union Apartments",
+    title: "Cable Station Bell D",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_4b_key", "g_snub", "g_union_open", "g_flashlight", "g_tunnel_won", "g_4b_won"],
+    req: "Save first. The choice here also decides a later memento.",
+    guide: BA,
+    desc: "One of the cable station's bells.",
+    steps: [
+      "Open 4B, read the diary page and turn off the bath tap.",
+      "Survive [[?the creature in the flooded basement]].",
+      "On the beach, give the thing in the hole [[?the Injured Bird or a Bird Effigy (Bloody Feathers + Black Flesh)]] and take the bell."
+    ]
+  },
+  { id: "k42", type: "key", area: "Town Hall",
+    title: "Town Hall Office Key",
+    requiresGear: ["g_crowbar"],
+    req: "Loomis Park's gate is boarded.",
+    guide: GS,
+    desc: "Opens the third floor office.",
+    steps: [
+      "Pry the boards off the Loomis Park gate with the crowbar and enter the Town Hall.",
+      "Go down to the basement and take the key from the jacket on the ladder."
+    ]
+  },
+  { id: "k43", type: "key", area: "Loomis Park",
+    title: "Statue Masks (3)",
+    requiresGear: ["g_crowbar", "g_th_office_key", "g_manhole_key", "g_tongs", "g_hall_won"],
+    req: "For the statues in Loomis Park.",
+    guide: BA,
+    desc: "Three masks that the faceless statues want back.",
+    steps: [
+      "Blissful Mask: in the Town Hall, reached on top of the meeting area from the classroom.",
+      "Weeping Mask: in the sewers, under the manhole by the gazebo.",
+      "Malformed Mask: mix the Unmixed Clay at the yellow mixer, fill the Empty Mold from the artist's room, bake it in the fireplace and pull it out with the tongs. [[?A boss fight starts.]]"
+    ]
+  },
+  { id: "k44", type: "key", area: "Loomis Park",
+    title: "Cable Station Bell F",
+    requiresGear: ["g_crowbar", "g_masks"],
+    req: "None.",
+    guide: BA,
+    desc: "One of the cable station's bells.",
+    steps: [
+      "Put [[?the Weeping Mask on the left, the Malformed Mask in the middle and the Blissful Mask on the right]] and take the bell."
+    ]
+  },
+  { id: "k45", type: "key", area: "Church Hill",
+    title: "Flower Shop Key",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_tunnel_won"],
+    req: "Reaching Church Hill needs the Sea Polished Glass Shard equipped for the swim.",
+    guide: GS,
+    desc: "Opens Ashbrook Florist.",
+    steps: [
+      "Go into the Parish Hall left of the church.",
+      "Take the key from the desk on the right."
+    ]
+  },
+  { id: "k46", type: "key", area: "Church Hill",
+    title: "Funeral Home Family Key",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_flower_key", "g_tunnel_won"],
+    req: "None.",
+    guide: GS,
+    desc: "Opens the funeral home.",
+    steps: [
+      "In the flower shop, break through the boarded door past the counter.",
+      "Take the key."
+    ]
+  },
+  { id: "k47", type: "key", area: "Church Hill",
+    title: "Attic Key",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_family_key", "g_tunnel_won"],
+    req: "Exact spot only given as upstairs.",
+    guide: BA,
+    desc: "Opens the funeral home attic.",
+    steps: [
+      "Take it upstairs in the funeral home."
+    ]
+  },
+  { id: "k48", type: "key", area: "Church Hill",
+    title: "Cemetery Key",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_family_key", "g_tunnel_won", "g_coffin_open"],
+    req: "None.",
+    guide: GS,
+    desc: "Opens the cemetery.",
+    steps: [
+      "Look inside the coffin in the funeral home and take the key."
+    ]
+  },
+  { id: "k49", type: "key", area: "Church Hill",
+    title: "Metal Cubes (3)",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_cemetery_key", "g_sledgehammer", "g_crank", "g_tunnel_won"],
+    req: "A fourth cube is already in the gate.",
+    guide: BA,
+    desc: "Open the gate to the church.",
+    steps: [
+      "Cube: inside Saint Adjutor Parish Church.",
+      "Cube: from the funeral home incinerator, after sending [[?Father Jacob Foster's casket (number 2)]] in.",
+      "Cube: bottom of the cemetery well, raised with the Crank Handle."
+    ]
+  },
+  { id: "k50", type: "key", area: "Church Hill",
+    title: "Cable Station Bell B",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_cubes", "g_tunnel_won", "g_church_won"],
+    req: "Bring a rifle or shotgun for the waves.",
+    guide: BA,
+    desc: "One of the cable station's bells.",
+    steps: [
+      "Turn the gate cubes to [[?Triangle, Cross, Cross, Triangle]] and enter the church.",
+      "Climb the bell tower, then survive the enemies inside.",
+      "Take the bell through the door on the left."
+    ]
+  },
+  { id: "k51", type: "key", area: "Church Hill",
+    title: "Confession Key",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_shovel", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens the locked confessional.",
+    steps: [
+      "Dig the mud patch on the church grounds."
+    ]
+  },
+  { id: "k52", type: "key", area: "Downtown",
+    title: "Heavy Mechanical Cog",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Fits the sluice gate panel.",
+    steps: [
+      "Open the manhole outside the green building and take the cog in the sewers."
+    ]
+  },
+  { id: "k53", type: "key", area: "Sewers",
+    title: "Sewer Key",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sluice", "g_tunnel_won"],
+    req: "Drain the water at the sluice gate first: fit the cog and crank, move all three gears to the bottom and turn.",
+    guide: BA,
+    desc: "Opens the chain-link gate in the sewers.",
+    steps: [
+      "Go through the Sewer System door by the docks.",
+      "Take the key from the body of the worker."
+    ]
+  },
+  { id: "k54", type: "key", area: "Sewers",
+    title: "Cable Station Bell E",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sewer_key", "g_snub", "g_sluice", "g_tunnel_won", "g_valve_won", "g_sheriff_won"],
+    req: "Save before opening valve B.",
+    guide: BA,
+    desc: "One of the cable station's bells.",
+    steps: [
+      "Turn on Flow Control A by the gate and C up the ladder.",
+      "Enter [[?1467]] on the lockbox and turn on B. [[?A boss fight follows.]]",
+      "Turn every pressure wheel to maximum in the control room and go through the main gate.",
+      "Beat [[?the Sheriff]] and take the bell."
+    ]
+  },
+  { id: "k55", type: "key", area: "Downtown",
+    title: "Pet Clinic Key",
+    requiresGear: ["g_ferry_key", "g_crank", "g_tunnel_won"],
+    req: "None.",
+    missable: "Meet the woman in the yellow raincoat at the Pet Clinic, and then in the Town Hall night school, before you finish the broadcasting studio, or the fifth Star may never appear.",
+    guide: BA,
+    desc: "Opens Friendly Paws.",
+    steps: [
+      "Use the crank on the box beside the UNION sign.",
+      "Take the key from the car trunk inside the storage unit."
+    ]
+  },
+  { id: "k56", type: "key", area: "Mt. Siah Kopa",
+    title: "Two 40A Fuses — Mt. Siah Kopa",
+    requiresGear: ["g_cable_car", "g_mt_exit"],
+    req: "Take the cable car first: hang all the bells and ring them in order. Any two of the three fuses will do.",
+    guide: BA,
+    desc: "Power the electrical box by the shed.",
+    steps: [
+      "Fuse: inside the dark building on the left.",
+      "Fuse: outdoors by a toppled satellite dish behind a barbed-wire fence.",
+      "Fuse: in a locker on the cable station bridges."
+    ]
+  },
+  { id: "k57", type: "key", area: "Thelend Broadcasting",
+    title: "Backdoor Key",
+    requiresGear: ["g_fuses_mt", "g_audio"],
+    req: "Wire the audio patch panel first.",
+    guide: BA,
+    desc: "Opens the back door.",
+    steps: [
+      "Match the whispered lines to the VHS tapes.",
+      "Enter [[?0002]] on the lockbox on the left and take the key."
+    ]
+  },
+  { id: "k58", type: "key", area: "Thelend Broadcasting",
+    title: "Stage 1 Key",
+    requiresGear: ["g_fuses_mt", "g_backdoor_key"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens Stage 1.",
+    steps: [
+      "Take it from the office."
+    ]
+  },
+  { id: "k59", type: "key", area: "Thelend Broadcasting",
+    title: "Tower Key",
+    requiresGear: ["g_fuses_mt", "g_backdoor_key", "g_stage_key"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens the antenna tower gate.",
+    steps: [
+      "Pick it up in the wrecked warehouse room."
+    ]
+  },
+  { id: "k60", type: "key", area: "Thelend Broadcasting",
+    title: "Cyan, Magenta and Yellow Lenses",
+    requiresGear: ["g_fuses_mt", "g_backdoor_key", "g_tower_key", "g_manhole_key"],
+    req: "None.",
+    guide: BA,
+    desc: "Go in the Stage 1 projector.",
+    steps: [
+      "Cyan: in the room full of film reels.",
+      "Magenta: in the flooded basement.",
+      "Yellow: top of the antenna tower."
+    ]
+  },
+  { id: "k61", type: "key", area: "The Red Door",
+    title: "Rotary Dial",
+    requiresGear: ["g_fuses_mt", "g_lenses", "g_stage_key", "g_red_door", "g_driver_won"],
+    req: "Behind the red door.",
+    guide: BA,
+    desc: "Fits the payphone.",
+    steps: [
+      "Take the ladder down on your way back left.",
+      "Take the dial in the room with the crashed car and red TVs."
+    ]
+  },
+  { id: "w1", type: "weapon", area: "Silver Pines Outskirts",
+    title: "Box Cutter",
+    requiresGear: ["g_checkin_key"],
+    req: "Flimsy, but cuts cloth and plastic tarps. Guides differ: GameSpew takes it from a dead dog outside the store.",
+    guide: BA,
+    desc: "Your first weapon.",
+    steps: [
+      "Outside Rodney's General Store, pick up the Box Cutter."
+    ]
+  },
+  { id: "w2", type: "weapon", area: "Crimson Bear Motel",
+    title: "Snub .38 Revolver",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_poolside_key", "g_grizzly_card", "g_motel_gate"],
+    req: "None.",
+    guide: GS,
+    desc: "Your first gun.",
+    steps: [
+      "Open the Grizzly Suite and take the revolver from the chair, with the ammo."
+    ]
+  },
+  { id: "w3", type: "weapon", area: "Crimson Bear Motel",
+    title: "Pool Net",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_poolside_key", "g_grizzly_card", "g_motel_gate"],
+    req: "None.",
+    guide: BA,
+    desc: "Reaches the pool grate.",
+    steps: [
+      "Take it in the Grizzly Suite, next to the Welcome Booklet."
+    ]
+  },
+  { id: "w4", type: "weapon", area: "Crimson Bear Motel",
+    title: "W-500 Shotgun",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_poolside_key", "g_grizzly_card", "g_motel_gate"],
+    req: "The locker code comes from a phone call.",
+    guide: BA,
+    desc: "A shotgun that also blasts wooden barricades.",
+    steps: [
+      "Dial [[?58883]] from a payphone and talk to the woman.",
+      "Enter [[?6671]] on the weapon locker in the gift shop."
+    ]
+  },
+  { id: "w5", type: "weapon", area: "Downtown",
+    title: "Nailgun",
+    requiresGear: ["g_ferry_key", "g_projector_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "A weapon from the cinema.",
+    steps: [
+      "Open the cinema projector room and take it."
+    ]
+  },
+  { id: "w6", type: "weapon", area: "Downtown",
+    title: "Baseball Bat",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "The padlock symbols are on a shop sign.",
+    guide: BA,
+    desc: "A melee weapon.",
+    steps: [
+      "Read the membership sign in the Ammo Zone front window.",
+      "Set the back lot padlock to [[?♠ ♥ ♣ ♦]] and pick up the bat."
+    ]
+  },
+  { id: "w7", type: "weapon", area: "Downtown",
+    title: "Double Barrel Shotgun",
+    requiresGear: ["g_ferry_key", "g_bat", "g_flashlight", "g_tunnel_won"],
+    req: "The shop is dark without a flashlight.",
+    guide: BA,
+    desc: "Behind the cage in Ammo Zone.",
+    steps: [
+      "Enter Ammo Zone from the back lot and go upstairs.",
+      "Read the framed jersey and enter [[?2367]] on the cage.",
+      "Fight off two enemies and take the shotgun."
+    ]
+  },
+  { id: "w8", type: "weapon", area: "Downtown",
+    title: "Double Action Mechanism",
+    requiresGear: ["g_ferry_key", "g_quiet_hour_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Makes the Snub .38 fire much faster.",
+    steps: [
+      "Open the lockbox at the back of the Quiet Hour Cafe."
+    ]
+  },
+  { id: "w9", type: "weapon", area: "Downtown",
+    title: "The North Star",
+    requiresGear: ["g_ferry_key", "g_cemetery_key", "g_tunnel_won"],
+    req: "Talk to the man in the cafe once, earlier, for free slugs.",
+    guide: BA,
+    desc: "A lever-action shotgun.",
+    steps: [
+      "Return to the Quiet Hour Cafe after the cemetery.",
+      "Take the gun by [[?the cowboy who has been shot]], with three boxes of slugs."
+    ]
+  },
+  { id: "w10", type: "weapon", area: "Riverside",
+    title: "Flashlight",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_gate_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Needed for dark places.",
+    steps: [
+      "Open the junkyard's rear gate and cross the riverbank.",
+      "Pick up the flashlight on the far side of the gas station."
+    ]
+  },
+  { id: "w11", type: "weapon", area: "Riverside",
+    title: "Blade",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_sledgehammer", "g_tunnel_won"],
+    req: "Sharp but fragile.",
+    guide: BA,
+    desc: "A strong melee weapon.",
+    steps: [
+      "Smash the cracked wall at the far right of the Welcome to Riverside sign and fight right.",
+      "Pull the blade off the paper cutter in the red graffiti room."
+    ]
+  },
+  { id: "w12", type: "weapon", area: "Sheriff's Office",
+    title: "Crowbar",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_lockup_key", "g_sheriff_open", "g_tunnel_won"],
+    req: "Dogs get loose as you leave.",
+    guide: BA,
+    desc: "Pries boards and gates.",
+    steps: [
+      "Open the evidence lockup by the garden and take the crowbar."
+    ]
+  },
+  { id: "w13", type: "weapon", area: "Sheriff's Office",
+    title: "Model 7 Rifle",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_armory_key", "g_crowbar", "g_tunnel_won"],
+    req: "The armory doorway is boarded.",
+    guide: GS,
+    desc: "A rifle.",
+    steps: [
+      "Break the boards, open the armory and take the rifle. Its ammo is in a locker nearby."
+    ]
+  },
+  { id: "w14", type: "weapon", area: "Sheriff's Office",
+    title: "Six-Shot Cylinder",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_utility_case", "g_weapon_case_key", "g_sheriff_open", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "A sixth round for the Snub .38.",
+    steps: [
+      "Combine the Weapon Case Key with the Weapon Utility Case."
+    ]
+  },
+  { id: "w15", type: "weapon", area: "Union Apartments",
+    title: "1911 Service Pistol",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_floor4_button", "g_union_open", "g_flashlight", "g_tunnel_won"],
+    req: "In the same lockbox as the Floor 4 Button.",
+    guide: BA,
+    desc: "A pistol that reloads a full clip at once.",
+    steps: [
+      "Take it from the supervisor's lockbox."
+    ]
+  },
+  { id: "w16", type: "weapon", area: "Town Hall",
+    title: "Fireplace Tongs",
+    requiresGear: ["g_crowbar"],
+    req: "None.",
+    guide: BA,
+    desc: "Pull hot things out of the fire.",
+    steps: [
+      "Take them from the Town Hall fireplace room."
+    ]
+  },
+  { id: "w17", type: "weapon", area: "Town Hall",
+    title: "Manhole Cover Key",
+    requiresGear: ["g_crowbar", "g_th_office_key"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens every manhole in town.",
+    steps: [
+      "Open the third floor office and take the key from the cabinet."
+    ]
+  },
+  { id: "w18", type: "weapon", area: "Church Hill",
+    title: "Sledgehammer",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_cemetery_key", "g_tunnel_won"],
+    req: "None.",
+    guide: GS,
+    desc: "Smashes cracked walls.",
+    steps: [
+      "Pick it up by the well in the cemetery (Bonus Action says on the upper street by it)."
+    ]
+  },
+  { id: "w19", type: "weapon", area: "Church Hill",
+    title: "Crank Handle",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_sledgehammer", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Turns cranks all over town.",
+    steps: [
+      "Go all the way left along the first street and vault the ledge.",
+      "Smash the cracked wall in a run-down house and take the handle from the table."
+    ]
+  },
+  { id: "w20", type: "weapon", area: "Church Hill",
+    title: "S-1 Carbine",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_tunnel_won"],
+    req: "The shack door never opens; climb in from below.",
+    guide: BA,
+    desc: "A semi-automatic rifle.",
+    steps: [
+      "Under the docks, stand below the hole on the right, hold up and jump.",
+      "Read the wall by the crate and enter [[?4514]]."
+    ]
+  },
+  { id: "w21", type: "weapon", area: "Church Hill",
+    title: "Swedish K SMG",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_attic_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "A submachine gun.",
+    steps: [
+      "Open the funeral home attic and take the gun and ammo."
+    ]
+  },
+  { id: "w22", type: "weapon", area: "Downtown",
+    title: "Shovel",
+    requiresGear: ["g_ferry_key", "g_fuses_mt", "g_tunnel_won"],
+    req: "The man only leaves after you have ridden the cable car.",
+    guide: BA,
+    desc: "Digs up soft patches.",
+    steps: [
+      "Go into the digging man's caravan and take it from beside the bed."
+    ]
+  },
+  { id: "w23", type: "weapon", area: "Downtown",
+    title: "Attachable Laser Sight",
+    requiresGear: ["g_ferry_key", "g_bat", "g_crank", "g_tunnel_won"],
+    req: "For the 1911.",
+    guide: BA,
+    desc: "A pistol upgrade.",
+    steps: [
+      "In the Ammo Zone stairwell, turn the crank box and take the sight."
+    ]
+  },
+  { id: "w24", type: "weapon", area: "Downtown",
+    title: "Pipe Bomb",
+    requiresGear: ["g_ferry_key", "g_bat", "g_crank", "g_tunnel_won"],
+    req: "Bonus Action also found one near the fuse box on Mt. Siah Kopa.",
+    guide: BA,
+    desc: "A throwable explosive.",
+    steps: [
+      "Take it behind the crank box in the Ammo Zone stairwell."
+    ]
+  },
+  { id: "w25", type: "weapon", area: "Sewers",
+    title: ".44 Magnum",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sewer_key", "g_sluice", "g_tunnel_won", "g_valve_won", "g_sheriff_won"],
+    req: "Taken after a fight in the sewers.",
+    guide: BA,
+    desc: "The strongest handgun.",
+    steps: [
+      "Turn on all three flow controls and open the main gate.",
+      "Beat [[?the Sheriff]] and take the gun."
+    ]
+  },
+  { id: "w26", type: "weapon", area: "Downtown",
+    title: "Rifle Scope",
+    requiresGear: ["g_ferry_key", "g_sledgehammer", "g_tunnel_won"],
+    req: "Guides differ: Bonus Action says a purse in the cable car station; GameSpew says behind a wall you break below it.",
+    guide: GS,
+    desc: "A rifle upgrade.",
+    steps: [
+      "Search the cable car station, below and to the left, and break the wall.",
+      "Take the scope and fit it to the Model 7."
+    ]
+  },
+  { id: "w27", type: "weapon", area: "Downtown",
+    title: "Extended Magazine Tube",
+    requiresGear: ["g_ferry_key", "g_bowling_key", "g_tunnel_won"],
+    req: "For the W-500.",
+    guide: BA,
+    desc: "Holds 8 shells instead of 4.",
+    steps: [
+      "Open the trunk of the car outside the bowling alley."
+    ]
+  },
+  { id: "w28", type: "weapon", area: "Thelend Broadcasting",
+    title: "Extended Magazine (1911)",
+    requiresGear: ["g_fuses_mt", "g_manhole_key"],
+    req: "There is also one under the Crimson Bear courtyard manhole.",
+    guide: BA,
+    desc: "10 rounds instead of 7.",
+    steps: [
+      "In the Thelend flooded basement, open the manhole and take it."
+    ]
+  },
+  { id: "w29", type: "weapon", area: "Downtown",
+    title: "Compact Weapon Kit (2)",
+    requiresGear: ["g_ferry_key", "g_tunnel_won", "g_fuses_mt", "g_backdoor_key"],
+    req: "The second one is at Thelend Broadcasting, late in the game. GameSpew finds a kit in the sewers rather than the liquor store.",
+    guide: BA,
+    desc: "Makes the Model 7 or Double Barrel take 3 slots instead of 5.",
+    steps: [
+      "Kit: in the Downtown liquor store.",
+      "Kit: crawl under the stairs by the Workshop sign at Thelend Broadcasting, just past the back door."
+    ]
+  },
+  { id: "w30", type: "weapon", area: "The Red Door",
+    title: "Wire Cutter",
+    requiresGear: ["g_fuses_mt", "g_lenses", "g_stage_key", "g_red_door", "g_driver_won"],
+    req: "Behind the red door.",
+    guide: BA,
+    desc: "Cuts cables.",
+    steps: [
+      "Climb to the rightmost room and up the ladder past the posters."
+    ]
+  },
+  { id: "w31", type: "weapon", area: "After the Story",
+    title: "Switchblade",
+    requiresGear: [],
+    req: "Finish the game with [[?the Leave ending]]. Available in a new game.",
+    guide: BA,
+    desc: "An unlockable melee weapon.",
+    steps: [
+      "Get [[?the Leave ending]], then start a new game."
+    ]
+  },
+  { id: "w32", type: "weapon", area: "After the Story",
+    title: "Omega Rifle",
+    requiresGear: [],
+    req: "Finish the game with [[?the Live ending]]. Available in a new game.",
+    guide: BA,
+    desc: "An unlockable rifle.",
+    steps: [
+      "Get [[?the Live ending]], then start a new game."
+    ]
+  },
+  { id: "pz1", type: "puzzle", area: "Miner Diner",
+    title: "Diner Radio Broadcast",
+    requiresGear: [],
+    req: "Optional. Done inside the diner before or after you leave.",
+    guide: BA,
+    desc: "A note gives the emergency frequency; tuning the kitchen radio to it plays a broadcast.",
+    steps: [
+      "Read the Emergency Frequency note in the rest room (Bonus Action calls it the back room).",
+      "In the kitchen, tune the radio to [[?89.0]] and listen to the broadcast."
+    ]
+  },
+  { id: "cf1", type: "coffee", area: "Miner Diner",
+    title: "Coffee 1 of 7 — Diner Kitchen",
+    requiresGear: [],
+    req: "Nothing.",
+    guide: NS + "Upgrades",
+    desc: "Drinking coffee raises your maximum stamina for good.",
+    steps: [
+      "In the diner kitchen, make coffee at the machine on the counter near the radio.",
+      "Drink it."
+    ]
+  },
+  { id: "m1", type: "map", area: "Silver Pines Outskirts",
+    title: "Outskirts Map",
+    requiresGear: ["g_diner_key"],
+    req: "Get out of the diner first. Bonus Action says the map is next to your car; the other guides put it on the notice board.",
+    guide: NS + "Maps",
+    desc: "Shows the Outskirts and circles your next objective.",
+    steps: [
+      "Leave the diner and head right, past your car.",
+      "Take the map from the Silver Pines notice board at the roadside."
+    ]
+  },
+  { id: "pz2", type: "puzzle", area: "Silver Pines Outskirts",
+    title: "General Store Freezer Keypad",
+    requiresGear: ["g_underpass_key"],
+    req: "Two clues inside the store.",
+    guide: BA,
+    desc: "Opens the freezer.",
+    steps: [
+      "Read the date on the store calendar.",
+      "Read the code note in the room to the right.",
+      "Enter [[?2311 (23 followed by the day of the month)]]."
+    ]
+  },
+  { id: "pz3", type: "puzzle", area: "Silver Pines Outskirts",
+    title: "Motel Gate Keypad",
+    requiresGear: ["g_checkin_key", "g_box_cutter"],
+    req: "The code is different in every save: read your own from the ledger.",
+    guide: GS,
+    desc: "Opens the Crimson Bear Motel.",
+    steps: [
+      "In the check-in office, cut the curtain on the right with the Box Cutter.",
+      "Open the container with the Check-in Key and read the guest ledger.",
+      "Find Eddie Velvet's row and enter that number on the keypad at the gate."
+    ]
+  },
+  { id: "pz4", type: "puzzle", area: "Crimson Bear Motel",
+    title: "Weapon Locker Code",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate"],
+    req: "Needs a coin for the payphone.",
+    guide: BA,
+    desc: "The code for the locker in the gift shop.",
+    steps: [
+      "Read the note in Room 5 about the woman in Room 3.",
+      "Dial [[?58883]] from a payphone.",
+      "Use the code she gives: [[?6671]]."
+    ]
+  },
+  { id: "pz5", type: "puzzle", area: "Crimson Bear Motel",
+    title: "Room 3 Safe",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate", "g_motel_room_key"],
+    req: "Late in the game.",
+    guide: BA,
+    desc: "Behind it is a Star for the ring box.",
+    steps: [
+      "Open Room 3 and take the cassette tape.",
+      "Enter [[?6671, the same as the weapon locker]] on the keypad."
+    ]
+  },
+  { id: "pz6", type: "puzzle", area: "Silver Pines Outskirts",
+    title: "Diner Shed Lockbox",
+    requiresGear: ["g_w500"],
+    req: "Needs the shotgun to get into the shed.",
+    guide: BA,
+    desc: "Holds the Gear Box.",
+    steps: [
+      "Blast the wall of the shed with the Private Property sign.",
+      "Read the journal there and the diner plaque.",
+      "Enter [[?1972]]."
+    ]
+  },
+  { id: "pz7", type: "puzzle", area: "Downtown",
+    title: "Ammo Zone Back Door Padlock",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens the back lot door.",
+    steps: [
+      "Look at the membership sign in the Ammo Zone front window.",
+      "Set the padlock in the back lot to [[?♠ ♥ ♣ ♦]]."
+    ]
+  },
+  { id: "pz8", type: "puzzle", area: "Downtown",
+    title: "Ammo Zone Cage",
+    requiresGear: ["g_ferry_key", "g_bat", "g_flashlight", "g_tunnel_won"],
+    req: "The shop is dark without a flashlight.",
+    guide: BA,
+    desc: "Opens the cage upstairs.",
+    steps: [
+      "Read the framed jersey upstairs.",
+      "Enter [[?2367]]. Two enemies attack."
+    ]
+  },
+  { id: "pz9", type: "puzzle", area: "Downtown",
+    title: "Bird Cage",
+    requiresGear: ["g_ferry_key", "g_bird_statuettes", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "The cage in the Quiet Hour Cafe holds a memento.",
+    steps: [
+      "Put all three bird statuettes in the cage."
+    ]
+  },
+  { id: "pz10", type: "puzzle", area: "Riverside",
+    title: "Sheriff's Office Front Door",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_tunnel_won"],
+    req: "The code comes over the radio.",
+    guide: BA,
+    desc: "Opens the Sheriff's Office.",
+    steps: [
+      "See that the radio outside the gas station is left on [[?86.6]].",
+      "At the police car in the station parking lot, note the red mode buttons; on the tunnel radio set the second and fifth mode buttons to red.",
+      "Take the dark tunnel on the right and tune the radio there to it.",
+      "Enter [[?1715]] at the front door."
+    ]
+  },
+  { id: "pz11", type: "puzzle", area: "Sheriff's Office",
+    title: "Painting Safe",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_tunnel_won"],
+    req: "Four paintings give four numbers.",
+    guide: BA,
+    desc: "Holds the Evidence Lockup Key.",
+    steps: [
+      "Read the marked words in the Sheriff's book and the note about the paintings.",
+      "Note each painting's number.",
+      "Dial [[?15, 7, 3, 10]], changing direction each time. GameSpew: [[?right, left, right, left]]."
+    ]
+  },
+  { id: "pz12", type: "puzzle", area: "Sheriff's Office",
+    title: "Projector and Holding Cell Keypad",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_badge", "g_license_plate", "g_tunnel_won"],
+    req: "A fight follows.",
+    guide: BA,
+    desc: "Frees the prisoner in the holding cells.",
+    steps: [
+      "Put the License Plate in the projector and read the words.",
+      "Apply them to the badge number.",
+      "Enter [[?3100]] on the keypad."
+    ]
+  },
+  { id: "pz13", type: "puzzle", area: "Union Apartments",
+    title: "Apartment Intercom",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_flashlight", "g_tunnel_won"],
+    req: "Someone left the intercom broadcasting.",
+    guide: BA,
+    desc: "Gets you into the Union Apartments.",
+    steps: [
+      "Clear the utility building, watching for explosions.",
+      "Switch off the intercom broadcast.",
+      "Dial apartment 4B at the Union intercom."
+    ]
+  },
+  { id: "pz14", type: "puzzle", area: "Union Apartments",
+    title: "Supervisor's Lockbox",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_level3_key", "g_flashlight", "g_tunnel_won"],
+    req: "Four newspaper cutouts.",
+    guide: BA,
+    desc: "Holds the Floor 4 Button and a pistol.",
+    steps: [
+      "Match each tenant in the cutouts to a room.",
+      "Enter [[?1C, 3A, 2A, 3C]]."
+    ]
+  },
+  { id: "pz15", type: "puzzle", area: "Union Apartments",
+    title: "Union Basement Lockbox",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_flashlight", "g_level3_key", "g_tunnel_won"],
+    req: "The number is painted over.",
+    guide: BA,
+    desc: "Holds the gasoline.",
+    steps: [
+      "Make a paint remover: solvent from 2A plus a Bottle of Alcohol.",
+      "Clean the wall in 1C.",
+      "Enter [[?1525]]. The stairwell keypad is [[?54399]] (Bonus Action only), not needed through the utility room."
+    ]
+  },
+  { id: "pz16", type: "puzzle", area: "Downtown",
+    title: "Pet Clinic Cat Cage",
+    requiresGear: ["g_ferry_key", "g_pet_clinic_key", "g_snub", "g_tunnel_won"],
+    req: "A dog guards the cage.",
+    missable: "Meet the woman in the yellow raincoat at the Pet Clinic, and then in the Town Hall night school, before you finish the broadcasting studio, or the fifth Star may never appear.",
+    guide: BA,
+    desc: "Frees the cat.",
+    steps: [
+      "Read the Friendly Paws List upstairs.",
+      "Reach the clinic basement by swimming to the platform under it.",
+      "Kill the dog and enter [[?3819, the cats' ages in list order]]."
+    ]
+  },
+  { id: "pz17", type: "puzzle", area: "Town Hall",
+    title: "Town Hall Office Locker",
+    requiresGear: ["g_crowbar", "g_th_office_key"],
+    req: "None.",
+    guide: BA,
+    desc: "Holds shotgun shells.",
+    steps: [
+      "Read the year on the banner out front and the anniversary notice.",
+      "Enter [[?1893]] on the keypad locker in the Operations Office."
+    ]
+  },
+  { id: "pz18", type: "puzzle", area: "Town Hall",
+    title: "Town Hall Clock",
+    requiresGear: ["g_crowbar", "g_crank", "g_th_office_key"],
+    req: "Late in the game, with the Crank Handle.",
+    guide: BA,
+    desc: "Opens a secret room with a memento.",
+    steps: [
+      "Climb out to the clock and fit the handle.",
+      "Set the hands to [[?10:07 (10:06 to 10:08 all work)]].",
+      "Pull the candlestick in the third floor corridor."
+    ]
+  },
+  { id: "pz19", type: "puzzle", area: "Loomis Park",
+    title: "Faceless Statues",
+    requiresGear: ["g_crowbar", "g_masks"],
+    req: "None.",
+    guide: BA,
+    desc: "The middle statue holds a bell.",
+    steps: [
+      "Look at the statues on the right side of the park.",
+      "Place the masks: [[?Weeping on the left, Malformed in the middle, Blissful on the right]]."
+    ]
+  },
+  { id: "pz20", type: "puzzle", area: "Church Hill",
+    title: "Funeral Home Coffin Room",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_family_key", "g_tunnel_won"],
+    req: "Prices from the flower shop.",
+    guide: BA,
+    desc: "Opens the coffin room.",
+    steps: [
+      "Note the flower prices in Ashbrook Florist.",
+      "Find the note on the mirror on the funeral home's second floor for the order.",
+      "Enter [[?752]]."
+    ]
+  },
+  { id: "pz21", type: "puzzle", area: "Church Hill",
+    title: "Cremation Trolley",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_family_key", "g_tunnel_won", "g_coffin_open"],
+    req: "Only one casket matters.",
+    guide: BA,
+    desc: "Produces a Metal Cube.",
+    steps: [
+      "Read the Mortician's Ledger.",
+      "Load [[?casket 2, Father Jacob Foster,]] onto the trolley, send it up in the elevator and follow.",
+      "Move it to the incinerator conveyor, wait for the fire to die and crouch in for the cube."
+    ]
+  },
+  { id: "pz22", type: "puzzle", area: "Church Hill",
+    title: "Church Cube Gate",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_cubes", "g_tunnel_won"],
+    req: "None.",
+    guide: BA,
+    desc: "Opens the way into the church.",
+    steps: [
+      "Photograph the necklace on Father Foster's memorial poster.",
+      "Turn the cubes, left to right, to [[?Triangle, Cross, Cross, Triangle]]."
+    ]
+  },
+  { id: "pz23", type: "puzzle", area: "Church Hill",
+    title: "Fishing Shack Crate",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_tunnel_won"],
+    req: "Climb in from under the docks.",
+    guide: BA,
+    desc: "Holds a rifle.",
+    steps: [
+      "Read the writing on the wall next to the crate.",
+      "Enter [[?4514 (the alphabet positions of D, E, A, D)]]. Bonus Action only."
+    ]
+  },
+  { id: "pz24", type: "puzzle", area: "Downtown",
+    title: "Sluice Gate",
+    requiresGear: ["g_ferry_key", "g_cog", "g_crank", "g_tunnel_won"],
+    req: "Needs the cog and the crank.",
+    guide: BA,
+    desc: "Lowers the water and opens the sewers.",
+    steps: [
+      "Fit the cog and the crank on the panel at the docks.",
+      "Move [[?all three gears to the bottom of their slots]] and turn the crank."
+    ]
+  },
+  { id: "pz25", type: "puzzle", area: "Sewers",
+    title: "Sewer Flow Control",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sluice", "g_sewer_key", "g_tunnel_won"],
+    req: "Save before valve B.",
+    guide: BA,
+    desc: "Opens the sewer main gate.",
+    steps: [
+      "Turn on Flow Control A by the gate and C up the ladder.",
+      "Use the pipe clipboard for the lockbox: [[?1467]]. Turn on B.",
+      "In the control room, check three green lights and turn every pressure wheel to maximum."
+    ]
+  },
+  { id: "pz26", type: "puzzle", area: "Riverside",
+    title: "Ship Control Panel",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_w500", "g_tunnel_won"],
+    req: "Optional.",
+    guide: BA,
+    desc: "Opens a hatch on the ship.",
+    steps: [
+      "Pick up the ship manual page at the Riverside docks.",
+      "Cross the roof to the ship and blast the wall.",
+      "Press in order [[?门 (door), 释放夹 (release clamp), 启用 (enable); GameSpew: bottom left, bottom right, top right]]."
+    ]
+  },
+  { id: "pz27", type: "puzzle", area: "Downtown",
+    title: "Cable Station Bells",
+    requiresGear: ["g_ferry_key", "g_bell_a", "g_bell_b", "g_bell_d", "g_bell_e", "g_bell_f", "g_broken_plaque", "g_tunnel_won"],
+    req: "All the bells and the plaque.",
+    guide: BA,
+    desc: "Brings the cable car down.",
+    steps: [
+      "Hang each bell on the hook with its letter (C and G are already there).",
+      "Ring them in the plaque's order: [[?E G D C F A B]]."
+    ]
+  },
+  { id: "pz28", type: "puzzle", area: "Mt. Siah Kopa",
+    title: "Top Station Keypad",
+    requiresGear: ["g_cable_car"],
+    req: "None.",
+    guide: GS,
+    desc: "Lets you out of the station.",
+    steps: [
+      "Go into the bathroom at the top station and read the wall.",
+      "Enter [[?0441]]."
+    ]
+  },
+  { id: "pz29", type: "puzzle", area: "Thelend Broadcasting",
+    title: "Audio Patch Panel",
+    requiresGear: ["g_fuses_mt"],
+    req: "Read the Technical Manual first.",
+    guide: BA,
+    desc: "Plays a recording that points to a code.",
+    steps: [
+      "Collect the cables.",
+      "Read the AUDIO page of the manual (not the video page).",
+      "Connect [[?OUT 2 to IN 6, OUT 4 to IN 5, OUT 5 to IN 2]]."
+    ]
+  },
+  { id: "pz30", type: "puzzle", area: "Thelend Broadcasting",
+    title: "Green Office Safe",
+    requiresGear: ["g_fuses_mt", "g_backdoor_key"],
+    req: "Optional money.",
+    guide: BA,
+    desc: "A safe in the office.",
+    steps: [
+      "Look at the car in the photo on the broadcast room wall.",
+      "Enter [[?66666]]. Bonus Action only (from a reader comment)."
+    ]
+  },
+  { id: "pz31", type: "puzzle", area: "Thelend Broadcasting",
+    title: "Stage 1 Projector",
+    requiresGear: ["g_fuses_mt", "g_lenses", "g_stage_key"],
+    req: "Stock up: a hard fight follows.",
+    guide: BA,
+    desc: "Opens the way beyond the stage.",
+    steps: [
+      "Put the three lenses in the projector upstairs.",
+      "Use [[?red = magenta + yellow: leave those two down and flip cyan up]]."
+    ]
+  },
+  { id: "pz32", type: "puzzle", area: "The Red Door",
+    title: "Rotary Payphone",
+    requiresGear: ["g_red_door", "g_rotary_dial", "g_driver_won"],
+    req: "Photograph the wall symbols at the start.",
+    guide: BA,
+    desc: "Gets you a key.",
+    steps: [
+      "Fit the dial to the payphone upstairs on the left.",
+      "Dial the five wall symbols in order: [[?Omega, down triangle, triangle on a cross, circle with a line, down triangle with a bar]].",
+      "Combine the two key halves."
+    ]
+  },
+  { id: "pz33", type: "puzzle", area: "The Red Door",
+    title: "Metal Spikes",
+    requiresGear: ["g_red_door", "g_bloodied_key", "g_wire_cutter", "g_sledgehammer", "g_driver_won"],
+    req: "Save before the third spike.",
+    guide: BA,
+    desc: "Three spikes for the pale tree.",
+    steps: [
+      "Open the gate on the left with the Bloodied Key, take a spike and use it on the tree.",
+      "Play the tape labelled [[?Love]] in the red bedroom for the second spike.",
+      "Cut the cables with the Wire Cutter, follow the path down to the third spike by a wrecked car."
+    ]
+  },
+  { id: "bs1", type: "boss", area: "Silver Pines Outskirts",
+    title: "Fight — Outskirts Tunnel",
+    requiresGear: ["g_ferry_key"],
+    req: "On the way from the motel to the ferry.",
+    guide: GS,
+    desc: "A fight starts in the tunnel. Its body holds a memento.",
+    steps: [
+      "[[?It drops from above. Run and dodge, shoot or slash when it lands, and deal with the shadow enemies it calls.]]"
+    ]
+  },
+  { id: "bs2", type: "boss", area: "Sheriff's Office",
+    title: "Fight — Sheriff's Office Hall",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_badge", "g_license_plate", "g_tunnel_won"],
+    req: "After freeing the prisoner.",
+    guide: GS,
+    desc: "A fight starts after the tape.",
+    steps: [
+      "[[?The deputy. Keep shooting, dodge through him when cornered, and watch for the dogs.]]",
+      "Search the body for a memento."
+    ]
+  },
+  { id: "bs3", type: "boss", area: "Union Apartments",
+    title: "Fight — Apartment 4B",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_4b_key", "g_snub", "g_flashlight", "g_tunnel_won"],
+    req: "Save first.",
+    guide: GS,
+    desc: "Starts when you turn off the tap.",
+    steps: [
+      "[[?A large creature in the flooded basement. Keep moving to avoid the spikes, shoot when it shows itself. A fast-reloading pistol helps.]]"
+    ]
+  },
+  { id: "bs4", type: "boss", area: "Town Hall",
+    title: "Fight — Town Hall Meeting Room",
+    requiresGear: ["g_crowbar", "g_th_office_key", "g_tongs"],
+    req: "Starts partway through making the third mask.",
+    guide: GS,
+    desc: "Guards the third mask.",
+    steps: [
+      "[[?A large enemy. Keep shooting and dodge through it when it closes in.]]"
+    ]
+  },
+  { id: "bs5", type: "boss", area: "Riverside",
+    title: "Fight — Inside the Ship",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_w500", "g_tunnel_won"],
+    req: "Optional, after the ship control panel.",
+    guide: GS,
+    desc: "Rewards a memento.",
+    steps: [
+      "[[?Do not stand still: blades come up from the floor.]]"
+    ]
+  },
+  { id: "bs6", type: "boss", area: "Sewers",
+    title: "Fight — Sewer Valve B",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sluice", "g_sewer_key", "g_snub", "g_tunnel_won"],
+    req: "Bring antidote. Save in the control room first.",
+    guide: GS,
+    desc: "Starts when you turn on valve B.",
+    steps: [
+      "[[?Aggressive and poisonous. Keep your distance, shoot, dodge through its charges, heal often.]]"
+    ]
+  },
+  { id: "bs7", type: "boss", area: "Sewers",
+    title: "Fight — Sewer Main Gate",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sluice", "g_sewer_key", "g_snub", "g_tunnel_won", "g_valve_won"],
+    req: "After all three valves.",
+    guide: BA,
+    desc: "Rewards a gun and a bell.",
+    steps: [
+      "[[?The Sheriff. Follow the button prompts when grabbed, then beat him.]]"
+    ]
+  },
+  { id: "bs8", type: "boss", area: "Church Hill",
+    title: "Fight — Inside the Church",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_cubes", "g_snub", "g_tunnel_won"],
+    req: "A rifle or shotgun helps a lot.",
+    guide: GS,
+    desc: "Waves of enemies, not one boss.",
+    steps: [
+      "[[?Keep distance and shoot, dodging through to make space.]]"
+    ]
+  },
+  { id: "bs9", type: "boss", area: "Thelend Broadcasting",
+    title: "Fight — Stage 1",
+    requiresGear: ["g_red_door", "g_snub"],
+    req: "Stock up at the pantry first.",
+    guide: GS,
+    desc: "Starts at the red door.",
+    steps: [
+      "[[?The Driver. It chases with a hammer and throws things from range. Keep shooting and dodge through.]]",
+      "Take the memento it drops."
+    ]
+  },
+  { id: "bs10", type: "boss", area: "The Red Door",
+    title: "Fight — Beyond the Red Door",
+    requiresGear: ["g_bloodied_key", "g_wire_cutter", "g_snub", "g_driver_won"],
+    req: "Save before the third spike.",
+    guide: GS,
+    desc: "Starts with the third spike.",
+    steps: [
+      "[[?Keep shooting and moving; it vanishes and returns, and the tree lashes out.]]",
+      "Pick up the Polaroid Negative before talking to anyone."
+    ]
+  },
+  { id: "bs11", type: "boss", area: "After the Story",
+    title: "Fight — The Last Chase",
+    requiresGear: ["g_bloodied_key", "g_wire_cutter", "g_tree_won", "g_gold_ring"],
+    req: "Only on one ending path.",
+    guide: GS,
+    desc: "A final run to escape.",
+    steps: [
+      "[[?On the Rest ending: run right, breaking locks and walls on the way.]]"
+    ]
+  },
+  { id: "m2", type: "map", area: "Crimson Bear Motel",
+    title: "Crimson Bear Motel Map",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate"],
+    req: "Inside the motel gate.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "Walk left toward the gift shop and take the map off the front of the store."
+    ]
+  },
+  { id: "m3", type: "map", area: "Downtown",
+    title: "Downtown Map",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "Take it from the bus stop just right of Loomis Park."
+    ]
+  },
+  { id: "m4", type: "map", area: "Town Hall",
+    title: "Town Hall Map",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_tunnel_won"],
+    req: "Loomis Park's gate is boarded.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "Inside the Town Hall, go upstairs.",
+      "Take the fire escape plan from the notice board to the right of the stairs."
+    ]
+  },
+  { id: "m5", type: "map", area: "Union Apartments",
+    title: "Union Apartments Map",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_flashlight", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "Take the fire escape plan from the wall near the front entrance, inside."
+    ]
+  },
+  { id: "m6", type: "map", area: "Sewers",
+    title: "Sewer System Map",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_tunnel_won"],
+    req: "It is on the workbench just below the manhole, before the sluice gate.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "Open the manhole in front of the Vet Clinic and climb down.",
+      "Unlock the gate on the left, enter the Sewer System and take the map from the workbench."
+    ]
+  },
+  { id: "m7", type: "map", area: "Riverside",
+    title: "Riverside Map",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "After crossing the bridge, go toward the payphone, up the stairs on the left, and take it from the notice board."
+    ]
+  },
+  { id: "m8", type: "map", area: "Sheriff's Office",
+    title: "Police Station Map",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_tunnel_won"],
+    req: "Inside the station.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "Take the fire escape plan above the couch, in the hallway between the North Hall and the Locker Room."
+    ]
+  },
+  { id: "m9", type: "map", area: "Church Hill",
+    title: "Church Map",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_snub", "g_tunnel_won"],
+    req: "Bonus Action says a padlock has to be broken first.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "Enter the smaller building left of the church (the Parish Hall) and go left into the kitchen.",
+      "Take the map from the notice board."
+    ]
+  },
+  { id: "m10", type: "map", area: "Mt. Siah Kopa",
+    title: "Mt. Siah Kopa Map",
+    requiresGear: ["g_cable_car", "g_mt_exit"],
+    req: "None.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "From the station, go right and down through the large doorway, follow the trail signs into the tunnel.",
+      "Go up the stairs on the right and take the map from the wall."
+    ]
+  },
+  { id: "m11", type: "map", area: "Thelend Broadcasting",
+    title: "Thelend Broadcasting Map",
+    requiresGear: ["g_fuses_mt", "g_stage_key"],
+    req: "Inside Stage 1.",
+    guide: NS + "Maps",
+    desc: "A map of the area, used by the in-game map screen.",
+    steps: [
+      "Inside Stage 1, go through the door on the right to the balcony, upper level.",
+      "Take the fire escape map from the wall on its right side."
+    ]
+  },
+  { id: "cf2", type: "coffee", area: "Silver Pines Outskirts",
+    title: "Coffee 2 of 7 — Shack by the Burning Man",
+    requiresGear: ["g_underpass_key", "g_box_cutter", "g_snub"],
+    req: "A padlocked gate is in the way.",
+    guide: NS + "Upgrades",
+    desc: "Drinking coffee raises your maximum stamina for good. All seven unlock Infinite Stamina for a new game.",
+    steps: [
+      "Go through the underpass, cut the white sheet at the end and break the padlocked gate.",
+      "Follow the path to the man with burnt hands, then use the machine in the shack to his right."
+    ]
+  },
+  { id: "cf3", type: "coffee", area: "Downtown",
+    title: "Coffee 3 of 7 — Quiet Hour Cafe",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Upgrades",
+    desc: "Drinking coffee raises your maximum stamina for good. All seven unlock Infinite Stamina for a new game.",
+    steps: [
+      "In the cafe, use the machine on the counter left of the entrance."
+    ]
+  },
+  { id: "cf4", type: "coffee", area: "Riverside",
+    title: "Coffee 4 of 7 — Dana's Auto",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_snub", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Upgrades",
+    desc: "Drinking coffee raises your maximum stamina for good. All seven unlock Infinite Stamina for a new game.",
+    steps: [
+      "Go to the junkyard and into Dana's Auto.",
+      "In the back office, shoot the padlock off the kitchen door and use the machine."
+    ]
+  },
+  { id: "cf5", type: "coffee", area: "Union Apartments",
+    title: "Coffee 5 of 7 — Apartment 1B",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_snub", "g_flashlight", "g_tunnel_won"],
+    req: "Needs something that breaks the mirror.",
+    guide: NS + "Upgrades",
+    desc: "Drinking coffee raises your maximum stamina for good. All seven unlock Infinite Stamina for a new game.",
+    steps: [
+      "Enter apartment 1C and go to the bathroom.",
+      "Break the mirror, climb through to 1B and use the machine in the kitchen to the left."
+    ]
+  },
+  { id: "cf6", type: "coffee", area: "Town Hall",
+    title: "Coffee 6 of 7 — Night School Room",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_tunnel_won"],
+    req: "None.",
+    missable: "Meet the woman in the yellow raincoat at the Pet Clinic, and then in the Town Hall night school, before you finish the broadcasting studio, or the fifth Star may never appear.",
+    guide: NS + "Upgrades",
+    desc: "Drinking coffee raises your maximum stamina for good. All seven unlock Infinite Stamina for a new game.",
+    steps: [
+      "In the Town Hall, go upstairs and right to the Night School room, and use the machine."
+    ]
+  },
+  { id: "cf7", type: "coffee", area: "Church Hill",
+    title: "Coffee 7 of 7 — Parish Hall Kitchen",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_snub", "g_tunnel_won"],
+    req: "Bonus Action says a padlock has to be broken first.",
+    guide: NS + "Upgrades",
+    desc: "Drinking coffee raises your maximum stamina for good. All seven unlock Infinite Stamina for a new game.",
+    steps: [
+      "Enter the Parish Hall left of the church.",
+      "Go through the door on the left into the kitchen and use the machine on the counter."
+    ]
+  },
+  { id: "hb1", type: "bag", area: "Crimson Bear Motel",
+    title: "Hip Bag 1 of 9 — Games Building",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate", "g_fuse_40a", "g_snub"],
+    req: "Needs a real gun, so come back after the Grizzly Suite.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "In the Games building, go right and shoot the lock off the door.",
+      "Break the vent, crawl through and take the bag from the large crate."
+    ]
+  },
+  { id: "hb2", type: "bag", area: "Crimson Bear Motel",
+    title: "Hip Bag 2 of 9 — Roof Past the Changing Room",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate", "g_poolside_key"],
+    req: "None.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "Go up to the upper floor of rooms, outside Room 5, and find the broken railing on the left of the balcony.",
+      "Jump across to the changing building's roof, climb all the way over and take the bag hanging on the fence."
+    ]
+  },
+  { id: "hb3", type: "bag", area: "Ferry Office",
+    title: "Hip Bag 3 of 9 — Ferry Office",
+    requiresGear: ["g_ferry_key", "g_box_cutter", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "In the ferry office, cut the white curtain on the left.",
+      "Take the bag hanging on the step ladder."
+    ]
+  },
+  { id: "hb4", type: "bag", area: "Riverside",
+    title: "Hip Bag 4 of 9 — Gas Station Restroom",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_bathroom_key", "g_box_cutter", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "Open the Wing Oil restroom with the Bathroom Key.",
+      "Cut the barrier into the stall and take the bag from the toilet."
+    ]
+  },
+  { id: "hb5", type: "bag", area: "Town Hall",
+    title: "Hip Bag 5 of 9 — Basement Emergency Tunnel",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "In the Town Hall basement furnace room, go right of the furnace and crouch under the rubble.",
+      "Go through the door and take the bag in the tunnel."
+    ]
+  },
+  { id: "hb6", type: "bag", area: "Union Apartments",
+    title: "Hip Bag 6 of 9 — Fourth Floor Stairwell",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_floor4_button", "g_flashlight", "g_tunnel_won"],
+    req: "None.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "Ride the elevator to the fourth floor.",
+      "Go into the stairwell and take the hanging bag."
+    ]
+  },
+  { id: "hb7", type: "bag", area: "Downtown",
+    title: "Hip Bag 7 of 9 — Digging Man's Mobile Home",
+    requiresGear: ["g_ferry_key", "g_cable_car", "g_tunnel_won"],
+    req: "Only open after you have called the cable car.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "Return to the digging man's mobile home and take the bag on the left side."
+    ]
+  },
+  { id: "hb8", type: "bag", area: "Mt. Siah Kopa",
+    title: "Hip Bag 8 of 9 — Cable Station Bridges",
+    requiresGear: ["g_cable_car", "g_mt_exit"],
+    req: "None.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "At the top station, go out the double doors to the right, then walk left and drop through the hole in the walkway.",
+      "Jump the gaps to the bag hanging on the left."
+    ]
+  },
+  { id: "hb9", type: "bag", area: "Thelend Broadcasting",
+    title: "Hip Bag 9 of 9 — Above the Stage Set",
+    requiresGear: ["g_fuses_mt", "g_stage_key", "g_snub"],
+    req: "Do this before the stage fight.",
+    missable: "Take it before the fight on the stage.",
+    guide: NS + "Upgrades",
+    desc: "Adds two inventory slots.",
+    steps: [
+      "In Stage 1, go down the stairs, pass the set on the left and go through the door.",
+      "Shoot out the vent above the door, climb up and cross the walkways to the bag."
+    ]
+  },
+  { id: "mm1", type: "memento", area: "Miner Diner",
+    title: "Empty Matchstick Box",
+    requiresGear: ["g_box_cutter", "g_w500"],
+    req: "Guides differ on how to get in (Box Cutter, or breaking a wooden barrier), so both a cutter and the shotgun are listed. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: reload 25% faster.",
+    steps: [
+      "Return to the Miner Diner and break the barrier near the rest rooms.",
+      "Go down to the basement office and take it from the desk."
+    ]
+  },
+  { id: "mm2", type: "memento", area: "Crimson Bear Motel",
+    title: "Chipped Ceramic Bear",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate", "g_door_knob"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: more maximum stamina.",
+    steps: [
+      "Take it in the room behind the palm tree door."
+    ]
+  },
+  { id: "mm3", type: "memento", area: "Silver Pines Outskirts",
+    title: "Corroded Iron Ball",
+    requiresGear: ["g_ferry_key", "g_snub"],
+    req: "Pick it up before leaving the tunnel. [[?All 25 are needed for one ending.]]",
+    missable: "Take it from the body after the tunnel fight.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: 10% less damage taken.",
+    steps: [
+      "Win [[?the fight in the tunnel on the way to the ferry]] and take it from the body."
+    ]
+  },
+  { id: "mm4", type: "memento", area: "Silver Pines Outskirts",
+    title: "Switchblade Cufflink",
+    requiresGear: ["g_underpass_key", "g_box_cutter", "g_w500"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: melee attacks 30% faster.",
+    steps: [
+      "Near the Outskirts underpass, blast the wooden wall with the shotgun.",
+      "Take it from the yellow toolbox or crate behind it."
+    ]
+  },
+  { id: "mm5", type: "memento", area: "Downtown",
+    title: "Repaired Polaroid",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate", "g_poolside_key", "g_grizzly_card", "g_ferry_key", "g_crowbar", "g_tunnel_won"],
+    req: "The Rabbit Hole is down an alley past boarded-up stairs; the crowbar is listed to be strict. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: use healing items faster; Flatleaf heals 50% faster.",
+    steps: [
+      "Half 1: open the guitar case on the bed in the Grizzly Suite.",
+      "Half 2: backstage at the Rabbit Hole bar, pull it off the dressing table mirror.",
+      "Combine the halves."
+    ]
+  },
+  { id: "mm6", type: "memento", area: "Downtown",
+    title: "Smooth Stone with a Hole",
+    requiresGear: ["g_ferry_key", "g_bird_statuettes", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: headshots 20% stronger.",
+    steps: [
+      "Put the three statuettes in the Quiet Hour Cafe bird cage."
+    ]
+  },
+  { id: "mm7", type: "memento", area: "Downtown",
+    title: "Mended Tooth",
+    requiresGear: ["g_ferry_key", "g_bat", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]] GameSpew reaches this room by an alley door without using the card-symbol padlock.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: 15% more melee damage, melee weapons break 25% faster.",
+    steps: [
+      "Open the Ammo Zone back lot padlock.",
+      "Go through the door into the cafe's back room and take it."
+    ]
+  },
+  { id: "mm8", type: "memento", area: "Downtown",
+    title: "Cat Collar",
+    requiresGear: ["g_ferry_key", "g_pet_clinic_key", "g_snub", "g_tunnel_won", "g_union_open", "g_utility_key", "g_flashlight", "g_level3_key"],
+    req: "See the cat cage puzzle. [[?All 25 are needed for one ending.]]",
+    missable: "Neoseeker: you must pet the cat in the ferry office AND speak to it again in Union apartment 3C before freeing it.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: a faster rolling dodge.",
+    steps: [
+      "In the Pet Clinic basement, kill the dog and open the cage with the ages code.",
+      "Take the collar."
+    ]
+  },
+  { id: "mm9", type: "memento", area: "Downtown",
+    title: "Faceless Coin",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sluice", "g_sledgehammer", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: charged melee attacks 20% stronger.",
+    steps: [
+      "From the sewers, smash the cracked wall and climb into the Silver Gazette.",
+      "Take it in the printing room."
+    ]
+  },
+  { id: "mm10", type: "memento", area: "Riverside",
+    title: "Worn Silver Buckle",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_w500", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: sprinting melee attack 25% stronger.",
+    steps: [
+      "Open the ship control panel and go in through the hatch.",
+      "Win [[?the fight inside the ship]] and take it from the corpse."
+    ]
+  },
+  { id: "mm11", type: "memento", area: "Sewers",
+    title: "Rusted Spur",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_sledgehammer", "g_cog", "g_crank", "g_sluice", "g_sewer_key", "g_tunnel_won"],
+    req: "The two guides describe the route differently. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: 10% more ranged damage, more recoil.",
+    steps: [
+      "Bonus Action: open the manhole on Apartment Street, crack the wall by the control panel, open the second manhole and take it at the foot of the ladder.",
+      "Neoseeker: from the sewer safe room go through the door numbered [[?1329]], break the wall on the right, open the manhole and climb down."
+    ]
+  },
+  { id: "mm12", type: "memento", area: "Sheriff's Office",
+    title: "Badge 0013 (memento)",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_badge", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: the last shot in a magazine does 25% more damage.",
+    steps: [
+      "You get this with the Badge 0013 clue in the morgue."
+    ]
+  },
+  { id: "mm13", type: "memento", area: "Sheriff's Office",
+    title: "Snake Earring",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_badge", "g_license_plate", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    missable: "Search the body after the fight.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: guns fire faster (30% or 35%, guides differ).",
+    steps: [
+      "Win [[?the fight with Deputy Roberts]] and search the body."
+    ]
+  },
+  { id: "mm14", type: "memento", area: "Riverside",
+    title: "Hula Figurine",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_crowbar", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: dodging uses less stamina.",
+    steps: [
+      "Go back to Dana's Auto and break through the wooden barrier into the garage.",
+      "Loot the trunk of the blue car."
+    ]
+  },
+  { id: "mm15", type: "memento", area: "Riverside",
+    title: "Driftwood Stake",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_manhole_key", "g_flashlight", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: slashing weapons 15% stronger.",
+    steps: [
+      "Open the manhole in the Exit 13 tunnel area (Bonus Action: north-east of Riverside) and climb down.",
+      "Go left to the end and take it from the bodies."
+    ]
+  },
+  { id: "mm16", type: "memento", area: "Union Apartments",
+    title: "V Guitar Pick",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_sledgehammer", "g_flashlight", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: the last hit of a combo does 30% more.",
+    steps: [
+      "In the Union basement laundry room, smash the cracked wall on the right.",
+      "Take it behind the wall."
+    ]
+  },
+  { id: "mm17", type: "memento", area: "Union Apartments",
+    title: "Sea Polished Glass Shard",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_4b_key", "g_snub", "g_flashlight", "g_tunnel_won", "g_4b_won"],
+    req: "Equip it for the swim to Church Hill. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: swimming uses much less stamina. Needed to reach Church Hill.",
+    steps: [
+      "In 4B, turn off the bath tap and win [[?the fight in the flooded basement]].",
+      "On the beach where you wake, take it just to your left."
+    ]
+  },
+  { id: "mm18", type: "memento", area: "Town Hall",
+    title: "30 Days Sober Chip",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_sledgehammer", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: melee uses 30% less stamina.",
+    steps: [
+      "In the Town Hall basement, go through the door right of the furnace into the gallery.",
+      "Smash the cracked wall on the left and take it from the meeting room floor."
+    ]
+  },
+  { id: "mm19", type: "memento", area: "Town Hall",
+    title: "Cracked Wrist Watch",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_th_office_key", "g_crank", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: faster, stronger melee when badly hurt.",
+    steps: [
+      "Set the roof clock to [[?10:07, the time on the office clock]].",
+      "Pull the candlestick in the third floor corridor and take the watch from the secret room."
+    ]
+  },
+  { id: "mm20", type: "memento", area: "Church Hill",
+    title: "Old or Bloody Corsage",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_shovel", "g_tunnel_won"],
+    req: "Which one you get was decided in apartment 4B. [[?All 25 are needed for one ending.]]",
+    missable: "You only get one, decided by a choice in apartment 4B. Either counts.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: Old: better handling, 40% less recoil. Bloody: 15% more damage dealt, 10% more taken.",
+    steps: [
+      "Dig the disturbed patch in the Church Hill cemetery."
+    ]
+  },
+  { id: "mm21", type: "memento", area: "Church Hill",
+    title: "Dice Pair",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_family_key", "g_sledgehammer", "g_tunnel_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: 20% more ranged damage, 30% more damage taken.",
+    steps: [
+      "In the funeral home basement storage room, smash the cracked wall on the left.",
+      "Take it from the backpack."
+    ]
+  },
+  { id: "mm22", type: "memento", area: "Church Hill",
+    title: "Damaged Compass",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_sledgehammer", "g_tunnel_won"],
+    req: "Guides describe different approaches. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: run 20% faster.",
+    steps: [
+      "Reach the far west docks (swim with the Glass Shard equipped).",
+      "Break open the large crate."
+    ]
+  },
+  { id: "mm23", type: "memento", area: "Thelend Broadcasting",
+    title: "Red Driving Glove",
+    requiresGear: ["g_fuses_mt", "g_stage_key", "g_snub", "g_sledgehammer"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: charging a melee attack takes half as long.",
+    steps: [
+      "In Stage 1, shoot out the vent high on the left and climb through.",
+      "Go down the ladder and take it from the trunk."
+    ]
+  },
+  { id: "mm24", type: "memento", area: "Thelend Broadcasting",
+    title: "8 Ball Gear Shift",
+    requiresGear: ["g_red_door", "g_snub", "g_driver_won"],
+    req: "None. [[?All 25 are needed for one ending.]]",
+    missable: "Take it before going through the red door.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: more stamina, 10% more damage dealt, 10% less taken.",
+    steps: [
+      "Win [[?the fight with The Driver]] and take it from the body."
+    ]
+  },
+  { id: "mm25", type: "memento", area: "The Red Door",
+    title: "Polaroid Negative",
+    requiresGear: ["g_bloodied_key", "g_wire_cutter", "g_snub", "g_driver_won", "g_tree_won"],
+    req: "Last memento. [[?All 25 are needed for one ending.]]",
+    missable: "Pick it up before you talk to anyone at the end.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Effect: shots have a 20% chance to pierce.",
+    steps: [
+      "Win the fight at the pale tree and take it, to the right of the phone."
+    ]
+  },
+  { id: "sh1", type: "shard", area: "Silver Pines Outskirts",
+    title: "Vessel Shard 1 of 16 — Underpass Shore",
+    requiresGear: ["g_underpass_key", "g_box_cutter", "g_snub"],
+    req: "The guides place this slightly differently.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Go through the underpass and keep left to the man with burnt hands (Neoseeker gives a path through a barrier and gate).",
+      "Shoot the bird in his room or just outside, down the ramp."
+    ]
+  },
+  { id: "sh2", type: "shard", area: "Downtown",
+    title: "Vessel Shard 2 of 16 — Sluice Gate Maintenance Dock",
+    requiresGear: ["g_ferry_key", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Go right from the ferry office building to the dock.",
+      "Shoot the bird on top of the sluice maintenance structure."
+    ]
+  },
+  { id: "sh3", type: "shard", area: "Downtown",
+    title: "Vessel Shard 3 of 16 — Downtown Docks, by the Ship",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_snub", "g_tunnel_won"],
+    req: "Neoseeker goes through a wooden barrier right of the vet clinic.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "From the dock right of the vet clinic, walk the boards toward the ship.",
+      "Shoot the bird from the boats or float deck on the right."
+    ]
+  },
+  { id: "sh4", type: "shard", area: "Downtown",
+    title: "Vessel Shard 4 of 16 — Storage Unit at the Back",
+    requiresGear: ["g_ferry_key", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Past the Sport Smart, go up and left at the sap tree.",
+      "Shoot the rusted padlock and break the bird inside."
+    ]
+  },
+  { id: "sh5", type: "shard", area: "Union Apartments",
+    title: "Vessel Shard 5 of 16 — Apartment 2C",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_snub", "g_flashlight", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "On the second floor, enter the door just right of the stairs.",
+      "Shoot the vent up and to the right, climb through and break the bird."
+    ]
+  },
+  { id: "sh6", type: "shard", area: "Town Hall",
+    title: "Vessel Shard 6 of 16 — Fireplace in the Phone Room",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "In the Town Hall phone room, crouch into the fireplace.",
+      "Break the bird inside."
+    ]
+  },
+  { id: "sh7", type: "shard", area: "Church Hill",
+    title: "Vessel Shard 7 of 16 — Lighthouse Shore",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Left of the cemetery, go down the stairs twice and into the water on the left.",
+      "Swim past the lighthouse (Glass Shard equipped) to the bird."
+    ]
+  },
+  { id: "sh8", type: "shard", area: "Church Hill",
+    title: "Vessel Shard 8 of 16 — Church Confession Booth",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_cubes", "g_confession_key", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Enter the church confession booth from the curtain side.",
+      "Shoot the bird hanging on the other side."
+    ]
+  },
+  { id: "sh9", type: "shard", area: "Downtown",
+    title: "Vessel Shard 9 of 16 — Cable Station Balcony",
+    requiresGear: ["g_ferry_key", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Upstairs in the cable car building, go east past the bell rack to the balcony.",
+      "Hit the bird."
+    ]
+  },
+  { id: "sh10", type: "shard", area: "Sheriff's Office",
+    title: "Vessel Shard 10 of 16 — Basement Storage Vent",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_basement_key", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "In the basement storage room, go through the second gate and right.",
+      "Shoot out the vent, jump through and break the bird."
+    ]
+  },
+  { id: "sh11", type: "shard", area: "Riverside",
+    title: "Vessel Shard 11 of 16 — Exit 13 Tunnel",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "In the dark tunnel across from the gas station, look up about halfway.",
+      "Shoot the bird."
+    ]
+  },
+  { id: "sh12", type: "shard", area: "Riverside",
+    title: "Vessel Shard 12 of 16 — Riverside Bank",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_glass_shard", "g_crowbar", "g_snub", "g_tunnel_won"],
+    req: "The Glass Shard is needed for the swim.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Neoseeker: shoot it down from the Downtown eastern dock first, then go to Riverside and swim over to collect it.",
+      "Bonus Action: it hangs on the riverbank."
+    ]
+  },
+  { id: "sh13", type: "shard", area: "Union Apartments",
+    title: "Vessel Shard 13 of 16 — Shed by the Basketball Hoop",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "In the yard outside the Union Apartments, go left to the shed.",
+      "Break the boards and shoot the bird in the dark."
+    ]
+  },
+  { id: "sh14", type: "shard", area: "Union Apartments",
+    title: "Vessel Shard 14 of 16 — Stairwell Balcony",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_snub", "g_flashlight", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Break the boarded window between floors 2 and 3 and climb out.",
+      "Go up the ladder and shoot the bird."
+    ]
+  },
+  { id: "sh15", type: "shard", area: "Church Hill",
+    title: "Vessel Shard 15 of 16 — Beside the Funeral Home",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_snub", "g_tunnel_won"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "Climb the fence right of the funeral home and go down the ladder.",
+      "Break the bird."
+    ]
+  },
+  { id: "sh16", type: "shard", area: "Thelend Broadcasting",
+    title: "Vessel Shard 16 of 16 — Broadcasting Tunnel",
+    requiresGear: ["g_cable_car", "g_mt_exit", "g_sledgehammer", "g_snub"],
+    req: "Shoot (or in some spots hit) the wooden bird under the wind chime.",
+    guide: "https://bonus-action.com/guides/mementos-vessel-shards-silver-pines/",
+    desc: "Four shards combine into a Memento Vessel, which adds a memento slot.",
+    steps: [
+      "When you first arrive through the access tunnel, take the other large tunnel to the right of the building.",
+      "Break the cracked wall on the left and collect the shard."
+    ]
+  },
+  { id: "q1", type: "quest", area: "Downtown",
+    title: "The Locked Ring Box — Five Stars",
+    requiresGear: ["g_ring_box", "g_fuse_20a", "g_sledgehammer", "g_motel_room_key", "g_shovel", "g_cemetery_key", "g_crowbar", "g_red_door", "g_pet_clinic_key"],
+    req: "Spans the whole game.",
+    missable: "Meet the raincoat woman early (Pet Clinic, then night school) or the fifth star never appears.",
+    guide: BA,
+    desc: "Fill the five gaps in the ring box with Stars.",
+    steps: [
+      "Star 1: on the table at the Rabbit Hole bar.",
+      "Star 2: repair the ferry, smash the way to the lighthouse, take the Room 3 keycard at the top and open the safe in Room 3.",
+      "Star 3: [[?after the cemetery, next to the shot cowboy in the Quiet Hour Cafe]].",
+      "Star 4: dig at the bottom of the digging man's hole with the Shovel.",
+      "Star 5: [[?meet the woman in the yellow raincoat at the Pet Clinic and again in the night school room, then talk to her twice on the bench outside Thelend Broadcasting and take the star when she lies down]].",
+      "Combine every star with the box to open it and take what is inside."
+    ]
+  },
+  { id: "q2", type: "quest", area: "Downtown",
+    title: "Fix the Boat",
+    requiresGear: ["g_gear_box", "g_ferry_key", "g_tunnel_won"],
+    req: "Optional.",
+    guide: BA,
+    desc: "A slow fast-travel between docks.",
+    steps: [
+      "Take the Gear Box to the Downtown boathouse and fit it on the boat engine."
+    ]
+  },
+  { id: "q3", type: "quest", area: "Ferry Office",
+    title: "Repair the Ferry",
+    requiresGear: ["g_fuse_20a", "g_ferry_key", "g_tunnel_won"],
+    req: "Gives an achievement.",
+    guide: BA,
+    desc: "Lets the ferry run back to the Outskirts.",
+    steps: [
+      "Fit the 20A fuse in the fuse box at the ferry landing and switch the power on."
+    ]
+  },
+  { id: "q4", type: "quest", area: "Riverside",
+    title: "The Ghost Ship",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_w500", "g_tunnel_won"],
+    req: "Optional.",
+    guide: BA,
+    desc: "A hatch hides a fight and a memento.",
+    steps: [
+      "Do the ship control panel puzzle.",
+      "Go in through the hatch and take what is on the corpse."
+    ]
+  },
+  { id: "q5", type: "quest", area: "Downtown",
+    title: "Free the Cat",
+    requiresGear: ["g_ferry_key", "g_pet_clinic_key", "g_snub", "g_tunnel_won", "g_union_open", "g_utility_key", "g_flashlight", "g_level3_key"],
+    req: "See the missable note.",
+    missable: "Neoseeker: pet and revisit the cat before freeing it.",
+    guide: BA,
+    desc: "Free the cat from the Pet Clinic cage.",
+    steps: [
+      "Pet the cat in the ferry office.",
+      "Speak to it again in the Union Apartments (apartment 3C).",
+      "Solve the cat cage in the clinic basement."
+    ]
+  },
+  { id: "q6", type: "quest", area: "Downtown",
+    title: "Fill the Syringe",
+    requiresGear: ["g_ferry_key", "g_pet_clinic_key", "g_tunnel_won"],
+    req: "Optional.",
+    guide: BA,
+    desc: "Makes a poison cure.",
+    steps: [
+      "Take the empty syringe in the Pet Clinic.",
+      "Fill it at the tree leaking discoloured sap in the Market Street alley."
+    ]
+  },
+  { id: "q7", type: "quest", area: "Church Hill",
+    title: "Shovel Digs",
+    requiresGear: ["g_shovel"],
+    req: "After the cable car.",
+    guide: BA,
+    desc: "Three things to dig up.",
+    steps: [
+      "Dig at the bottom of the digging man's hole.",
+      "Dig the mud patch on the church grounds.",
+      "Dig the disturbed earth in the cemetery."
+    ]
+  },
+  { id: "q8", type: "quest", area: "Silver Pines Outskirts",
+    title: "Payphone Calls",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "Each call costs a coin.",
+    guide: BA,
+    desc: "Numbers worth dialling.",
+    steps: [
+      "Mr Jackman, to save: 77221.",
+      "Room 3 at the motel: [[?58883]].",
+      "Emergency: 911.",
+      "The billboard number on Loomis Street: [[?5532484]].",
+      "A paranormal tip line: [[?55266624]]."
+    ]
+  },
+  { id: "q9", type: "quest", area: "Crimson Bear Motel",
+    title: "Car Trunks",
+    requiresGear: ["g_motel_car_key", "g_bowling_key"],
+    req: "Optional gear.",
+    guide: BA,
+    desc: "Two cars hide extra gear.",
+    steps: [
+      "Motel courtyard car: open it with the Motel Car Key.",
+      "Bowling car on Silver Road: open it with the Bowling Car Key."
+    ]
+  },
+  { id: "a1", type: "achievement", area: "Silver Pines Outskirts",
+    title: "In the Tunnel, in a Heartbeat",
+    requiresGear: ["g_ferry_key", "g_snub"],
+    req: "Achievement 1 of 23.",
+    guide: NS + "Achievements",
+    desc: "Survive [[?the tunnel ambush on the way to the Ferry Station]].",
+    steps: [
+      "Survive [[?the tunnel ambush on the way to the Ferry Station]]."
+    ]
+  },
+  { id: "a2", type: "achievement", area: "Sheriff's Office",
+    title: "Killer Frequency",
+    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_badge", "g_license_plate", "g_tunnel_won"],
+    req: "Achievement 2 of 23.",
+    guide: NS + "Achievements",
+    desc: "Win [[?the fight with Deputy Roberts in the police station]].",
+    steps: [
+      "Win [[?the fight with Deputy Roberts in the police station]]."
+    ]
+  },
+  { id: "a3", type: "achievement", area: "Downtown",
+    title: "Down the Rabbit Hole",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_tunnel_won"],
+    req: "Achievement 3 of 23.",
+    guide: NS + "Achievements",
+    desc: "Reach the Rabbit Hole bar.",
+    steps: [
+      "Reach the Rabbit Hole bar."
+    ]
+  },
+  { id: "a4", type: "achievement", area: "Loomis Park",
+    title: "Meeting Adjourned",
+    requiresGear: ["g_ferry_key", "g_crowbar", "g_masks", "g_tunnel_won"],
+    req: "Achievement 4 of 23.",
+    guide: NS + "Achievements",
+    desc: "Place all the masks on the park statues.",
+    steps: [
+      "Place all the masks on the park statues."
+    ]
+  },
+  { id: "a5", type: "achievement", area: "Union Apartments",
+    title: "Apartment 4B",
+    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_4b_key", "g_snub", "g_flashlight", "g_tunnel_won", "g_4b_won"],
+    req: "Achievement 5 of 23.",
+    guide: NS + "Achievements",
+    desc: "Finish apartment 4B and take the bell.",
+    steps: [
+      "Finish apartment 4B and take the bell."
+    ]
+  },
+  { id: "a6", type: "achievement", area: "Church Hill",
+    title: "Midnight Mass",
+    requiresGear: ["g_ferry_key", "g_glass_shard", "g_cubes", "g_snub", "g_tunnel_won"],
+    req: "Achievement 6 of 23.",
+    guide: NS + "Achievements",
+    desc: "Survive the fight inside the church.",
+    steps: [
+      "Survive the fight inside the church."
+    ]
+  },
+  { id: "a7", type: "achievement", area: "Sewers",
+    title: "What You Tried to Wash Away",
+    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sluice", "g_sewer_key", "g_snub", "g_tunnel_won"],
+    req: "Achievement 7 of 23.",
+    guide: NS + "Achievements",
+    desc: "Open the sewer main gate and take the bell.",
+    steps: [
+      "Open the sewer main gate and take the bell."
+    ]
+  },
+  { id: "a8", type: "achievement", area: "Downtown",
+    title: "Ascension",
+    requiresGear: ["g_cable_car"],
+    req: "Achievement 8 of 23.",
+    guide: NS + "Achievements",
+    desc: "Ring the bells and ride the cable car up the mountain.",
+    steps: [
+      "Ring the bells and ride the cable car up the mountain."
+    ]
+  },
+  { id: "a9", type: "achievement", area: "Thelend Broadcasting",
+    title: "High Speed Collision",
+    requiresGear: ["g_red_door", "g_snub"],
+    req: "Achievement 9 of 23.",
+    guide: NS + "Achievements",
+    desc: "Beat [[?The Driver]].",
+    steps: [
+      "Beat [[?The Driver]]."
+    ]
+  },
+  { id: "a10", type: "achievement", area: "Thelend Broadcasting",
+    title: "Dead Air, Final Cut",
+    requiresGear: ["g_red_door", "g_snub", "g_driver_won"],
+    req: "Achievement 10 of 23.",
+    guide: NS + "Achievements",
+    desc: "Finish the broadcasting lot: after that fight, go through the red door.",
+    steps: [
+      "Finish the broadcasting lot: after that fight, go through the red door."
+    ]
+  },
+  { id: "a11", type: "achievement", area: "After the Story",
+    title: "Ending Achievement 1 of 3",
+    requiresGear: ["g_bloodied_key", "g_wire_cutter", "g_tree_won"],
+    req: "Achievement 11 of 23.",
+    missable: "Save at the payphone before the final talk so you can get the others.",
+    guide: NS + "Achievements",
+    desc: "Take [[?the Leave ending: kill Eddie]].",
+    steps: [
+      "Take [[?the Leave ending: kill Eddie]]."
+    ]
+  },
+  { id: "a12", type: "achievement", area: "After the Story",
+    title: "Ending Achievement 2 of 3",
+    requiresGear: ["g_bloodied_key", "g_gold_ring", "g_wire_cutter", "g_tree_won"],
+    req: "Achievement 12 of 23.",
+    missable: "Meet the woman in the yellow raincoat at the Pet Clinic, and then in the Town Hall night school, before you finish the broadcasting studio, or the fifth Star may never appear. Also save at the payphone before the final talk.",
+    guide: NS + "Achievements",
+    desc: "Take [[?the Rest ending: spare Eddie and place both rings backstage]].",
+    steps: [
+      "Take [[?the Rest ending: spare Eddie and place both rings backstage]]."
+    ]
+  },
+  { id: "a13", type: "achievement", area: "After the Story",
+    title: "Ending Achievement 3 of 3",
+    requiresGear: ["g_bloodied_key", "g_all_mementos", "g_wire_cutter", "g_tree_won"],
+    req: "Achievement 13 of 23.",
+    missable: "Save at the payphone before the final talk so you can get the others.",
+    guide: NS + "Achievements",
+    desc: "Take [[?the Live ending: all mementos, spare Eddie, burn them in the shack]].",
+    steps: [
+      "Take [[?the Live ending: all mementos, spare Eddie, burn them in the shack]]."
+    ]
+  },
+  { id: "a14", type: "achievement", area: "Any Area",
+    title: "Traces to Nowhere",
+    requiresGear: ["g_all_maps"],
+    req: "Achievement 14 of 23.",
+    guide: NS + "Achievements",
+    desc: "Find all the maps.",
+    steps: [
+      "Find all the maps."
+    ]
+  },
+  { id: "a15", type: "achievement", area: "Any Area",
+    title: "Burden of Memories",
+    requiresGear: ["g_all_mementos"],
+    req: "Achievement 15 of 23.",
+    guide: NS + "Achievements",
+    desc: "Find all the mementos.",
+    steps: [
+      "Find all the mementos."
+    ]
+  },
+  { id: "a16", type: "achievement", area: "Any Area",
+    title: "Parts Left Behind",
+    requiresGear: ["g_four_shards"],
+    req: "Achievement 16 of 23.",
+    guide: NS + "Achievements",
+    desc: "Unlock a second memento slot: combine four vessel shards and use the vessel.",
+    steps: [
+      "Unlock a second memento slot: combine four vessel shards and use the vessel."
+    ]
+  },
+  { id: "a17", type: "achievement", area: "Any Area",
+    title: "Memento Mori",
+    requiresGear: ["g_all_shards"],
+    req: "Achievement 17 of 23.",
+    guide: NS + "Achievements",
+    desc: "Unlock every memento slot.",
+    steps: [
+      "Unlock every memento slot."
+    ]
+  },
+  { id: "a18", type: "achievement", area: "Any Area",
+    title: "Walking Storage Box",
+    requiresGear: ["g_all_bags"],
+    req: "Achievement 18 of 23.",
+    guide: NS + "Achievements",
+    desc: "Find all nine Hip Bags.",
+    steps: [
+      "Find all nine Hip Bags."
+    ]
+  },
+  { id: "a19", type: "achievement", area: "Any Area",
+    title: "This Is My 7th Cup Today",
+    requiresGear: ["g_all_coffee"],
+    req: "Achievement 19 of 23.",
+    guide: NS + "Achievements",
+    desc: "Drink at all seven coffee machines.",
+    steps: [
+      "Drink at all seven coffee machines."
+    ]
+  },
+  { id: "a20", type: "achievement", area: "Any Area",
+    title: "A Call for Help",
+    requiresGear: [],
+    req: "Achievement 20 of 23.",
+    guide: NS + "Achievements",
+    desc: "Call 911 from any payphone (costs a coin).",
+    steps: [
+      "Call 911 from any payphone (costs a coin)."
+    ]
+  },
+  { id: "a21", type: "achievement", area: "Crimson Bear Motel",
+    title: "Call Me...",
+    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate"],
+    req: "Achievement 21 of 23.",
+    guide: NS + "Achievements",
+    desc: "Call Room 3 from a payphone: [[?58883]].",
+    steps: [
+      "Call Room 3 from a payphone: [[?58883]]."
+    ]
+  },
+  { id: "a22", type: "achievement", area: "Ferry Office",
+    title: "Moment of Calm, Brief Respite",
+    requiresGear: ["g_ferry_key", "g_tunnel_won"],
+    req: "Achievement 22 of 23.",
+    guide: NS + "Achievements",
+    desc: "Pet the cat in the ferry office.",
+    steps: [
+      "Pet the cat in the ferry office."
+    ]
+  },
+  { id: "a23", type: "achievement", area: "Ferry Office",
+    title: "Tranquil Waters",
+    requiresGear: ["g_ferry_key", "g_fuse_20a", "g_tunnel_won"],
+    req: "Achievement 23 of 23.",
+    guide: NS + "Achievements",
+    desc: "Repair the ferry with a fuse.",
+    steps: [
+      "Repair the ferry with a fuse."
+    ]
+  },
+  { id: "en1", type: "ending", area: "After the Story",
+    title: "Ending 1 of 3",
+    requiresGear: ["g_bloodied_key", "g_wire_cutter", "g_tree_won"],
+    req: "Reach the final conversation.",
+    missable: "Save at the payphone before you talk to Eddie, then reload to see the other endings.",
+    guide: BA,
+    desc: "The shortest ending.",
+    steps: [
+      "Walk into the water by the dead tree and talk to Eddie twice.",
+      "[[?Choose Kill Eddie Velvet. Unlocks the Switchblade for new games.]]"
+    ]
+  },
+  { id: "en2", type: "ending", area: "After the Story",
+    title: "Ending 2 of 3",
+    requiresGear: ["g_bloodied_key", "g_gold_ring", "g_wire_cutter", "g_tree_won"],
+    req: "[[?Needs the ring box opened before the final talk.]]",
+    missable: "Meet the woman in the yellow raincoat at the Pet Clinic, and then in the Town Hall night school, before you finish the broadcasting studio, or the fifth Star may never appear. Also save at the payphone before the final talk.",
+    guide: BA,
+    desc: "A longer ending with its own finale.",
+    steps: [
+      "[[?Open the Ring Box with all five Stars first. At the final talk pick the option labelled Leave: it spares him. (The ending named Leave comes from killing him.)]]",
+      "[[?On West Road, take the Gold Ring Alice wears.]]",
+      "[[?Fit both rings into the dents on the Rabbit Hole stage.]]",
+      "[[?Talk to the woman from Room 3 and the bartender, save, then run from the little man back to the diner. Unlocks the Reusable Repair Kit.]]"
+    ]
+  },
+  { id: "en3", type: "ending", area: "After the Story",
+    title: "Ending 3 of 3",
+    requiresGear: ["g_bloodied_key", "g_all_mementos", "g_wire_cutter", "g_tree_won"],
+    req: "[[?All 25 mementos.]]",
+    missable: "Save at the payphone before you talk to Eddie, then reload to see the other endings.",
+    guide: BA,
+    desc: "The ending for completionists.",
+    steps: [
+      "[[?At the final talk pick the option labelled Leave: it spares him. Then go to the Outskirts shore and talk to Drew, the man with burnt hands.]]",
+      "[[?In the shack next door, choose to burn everything. Unlocks the Omega Rifle.]]"
+    ]
+  }
+];
+
+// Ticking a card ticks its gear, and the reverse
+const CARD_TO_GEAR = {"k1": "g_diner_key", "k2": "g_car_key", "k3": "g_ring_box", "k4": "g_underpass_key", "k5": "g_checkin_key", "k6": "g_fuse_40a", "k7": "g_poolside_key", "k8": "g_grizzly_card", "k9": "g_cleaning", "k10": "g_door_knob", "k11": "g_ferry_key", "k12": "g_motel_room_key", "k13": "g_motel_car_key", "k14": "g_gear_box", "k15": "g_fuse_20a", "k16": "g_quiet_hour_key", "k17": "g_projector_key", "k18": "g_bird_statuettes", "k19": "g_broken_plaque", "k20": "g_bridge_key", "k21": "g_bowling_key", "k22": "g_gate_key", "k23": "g_bathroom_key", "k24": "g_basement_key", "k25": "g_lockup_key", "k26": "g_north_key", "k27": "g_armory_key", "k28": "g_locker_key", "k29": "g_metal_handle", "k30": "g_weapon_case_key", "k31": "g_utility_case", "k32": "g_badge", "k33": "g_license_plate", "k34": "g_bell_a", "k35": "g_utility_key", "k36": "g_laundry_tokens", "k37": "g_level3_key", "k38": "g_floor4_button", "k39": "g_4b_key", "k40": "g_gasoline", "k41": "g_bell_d", "k42": "g_th_office_key", "k43": "g_masks", "k44": "g_bell_f", "k45": "g_flower_key", "k46": "g_family_key", "k47": "g_attic_key", "k48": "g_cemetery_key", "k49": "g_cubes", "k50": "g_bell_b", "k51": "g_confession_key", "k52": "g_cog", "k53": "g_sewer_key", "k54": "g_bell_e", "k55": "g_pet_clinic_key", "k56": "g_fuses_mt", "k57": "g_backdoor_key", "k58": "g_stage_key", "k59": "g_tower_key", "k60": "g_lenses", "k61": "g_rotary_dial", "w1": "g_box_cutter", "w2": "g_snub", "w3": "g_pool_net", "w4": "g_w500", "w5": "g_nailgun", "w6": "g_bat", "w7": "g_double_barrel", "w8": "g_double_action", "w9": "g_north_star", "w10": "g_flashlight", "w11": "g_blade", "w12": "g_crowbar", "w13": "g_model7", "w14": "g_six_shot", "w15": "g_1911", "w16": "g_tongs", "w17": "g_manhole_key", "w18": "g_sledgehammer", "w19": "g_crank", "w20": "g_carbine", "w21": "g_smg", "w22": "g_shovel", "w23": "g_laser", "w24": "g_pipe_bomb", "w25": "g_magnum", "w26": "g_scope", "w27": "g_mag_tube", "w28": "g_ext_mag", "w29": "g_weapon_kit", "w30": "g_wire_cutter", "w31": "g_switchblade", "w32": "g_omega", "pz3": "g_motel_gate", "pz10": "g_sheriff_open", "pz13": "g_union_open", "pz24": "g_sluice", "pz27": "g_cable_car", "pz28": "g_mt_exit", "pz29": "g_audio", "pz31": "g_red_door", "pz32": "g_bloodied_key", "mm17": "g_glass_shard", "q1": "g_gold_ring", "bs1": "g_tunnel_won", "bs2": "g_deputy_won", "bs3": "g_4b_won", "bs4": "g_hall_won", "bs6": "g_valve_won", "bs7": "g_sheriff_won", "bs8": "g_church_won", "bs9": "g_driver_won", "bs10": "g_tree_won", "pz20": "g_coffin_open"};
+
+// Old step key -> current step key, so reworded steps stay ticked. One hop only.
+const LEGACY_STEP_KEYS = {"k24~13399kw": "k24~1y1a94v", "k12~ka4dce": "k12~8k6cm6", "k21~unsgrx": "k21~ysvavq", "pz33~16qrdai": "pz33~1nd9ub9", "en2~67m1y9": "en2~1bztiwo", "en3~72b9me": "en3~16izy0m"};
+
+// Short stable hash of a step's text, so a reordered step keeps its tick
+function hashText(t) {
+  let h = 5381;
+  for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) >>> 0;
+  return h.toString(36);
+}
+</script>
+
+<script id="app">
+{ const v = document.getElementById("app-version"); if (v) v.textContent = "v" + APP_VERSION; }
+
+const TYPES = {
+  puzzle: { tag: "Puzzle", title: "Puzzles and Codes" },
+  key: { tag: "Key Item", title: "Keys and Key Items" },
+  weapon: { tag: "Weapon / Tool", title: "Weapons and Tools" },
+  map: { tag: "Map", title: "Maps" },
+  memento: { tag: "Memento", title: "Mementos" },
+  shard: { tag: "Vessel Shard", title: "Vessel Shards" },
+  bag: { tag: "Hip Bag", title: "Hip Bags" },
+  coffee: { tag: "Coffee", title: "Coffee Machines" },
+  quest: { tag: "Side Quest", title: "Side Quests" },
+  boss: { tag: "Boss", title: "Bosses" },
+  achievement: { tag: "Achievement", title: "Achievements" },
+  ending: { tag: "Ending", title: "Endings" }
+};
+
+const ITEM_BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+const GEAR_BY_ID = Object.fromEntries(GEAR_ITEMS.map(g => [g.id, g]));
+const GEAR_TO_CARD = Object.fromEntries(Object.entries(CARD_TO_GEAR).map(([c, g]) => [g, c]));
+const ORDER = Object.fromEntries(ITEMS.map((i, n) => [i.id, n]));
+const SPOILER = /\[\[\?([^\]]+)\]\]/g;
+
+// "Unlocks": cards that require the gear a card gives
+const UNLOCKS = {};
+for (const item of ITEMS) {
+  for (const r of item.requiresGear || []) {
+    if (Array.isArray(r) || !GEAR_TO_CARD[r]) continue;
+    (UNLOCKS[GEAR_TO_CARD[r]] = UNLOCKS[GEAR_TO_CARD[r]] || []).push(item.id);
+  }
+}
+
+// Collection boxes are worked out from the cards: they cannot be ticked by hand or in bulk
+const COLLECTIONS = { g_all_mementos: "memento", g_all_maps: "map", g_all_bags: "bag", g_all_coffee: "coffee", g_all_shards: "shard" };
+function syncCollections() {
+  for (const [gear, type] of Object.entries(COLLECTIONS)) {
+    const all = ITEMS.filter(i => i.type === type);
+    if (all.length && all.every(i => checkedSet.has(i.id))) ownedGearSet.add(gear); else ownedGearSet.delete(gear);
+  }
+  if (ITEMS.filter(i => i.type === "shard" && checkedSet.has(i.id)).length >= 4) ownedGearSet.add("g_four_shards");
+  else ownedGearSet.delete("g_four_shards");
+}
+function isComputed(gearId) { return gearId === "g_four_shards" || Object.hasOwn(COLLECTIONS, gearId); }
+
+// ==================== STATE ====================
+const KEYS = {
+  checked: "sp_checked", sub: "sp_substeps", open: "sp_open_steps", gear: "sp_gear",
+  inv: "sp_inv_open", hide: "sp_hide_completed", notes: "sp_notes", ui: "sp_ui"
+};
+function load(key, fallback) {
+  try { const v = JSON.parse(localStorage.getItem(key)); return v === null || v === undefined ? fallback : v; } catch (e) { return fallback; }
+}
+function stepKey(item, idx) { return `${item.id}~${hashText(item.steps[idx])}`; }
+
+let checkedSet, subCheckedSet, openStepsSet, ownedGearSet, notes, ui, invOpen, hideCompleted;
+const notesOpen = new Set();
+const revealed = new Set(); // spoilers clicked this visit
+let forceShowId = null;
+let jumpFilterSig = null;
+
+// Rebuild state from known-good values only. Used on load and on import,
+// so a hand-edited save file cannot inject anything into the page.
+function setState(raw) {
+  const arr = v => (Array.isArray(v) ? v.filter(x => typeof x === "string") : []);
+  const validSteps = new Set(ITEMS.flatMap(i => i.steps.map((_, n) => stepKey(i, n))));
+  checkedSet = new Set(arr(raw.checked).filter(id => Object.hasOwn(ITEM_BY_ID, id)));
+  // Keys this version does not know are kept (not shown), so a rewording can never delete a tick
+  subCheckedSet = new Set(arr(raw.substeps).map(k => Object.hasOwn(LEGACY_STEP_KEYS, k) ? LEGACY_STEP_KEYS[k] : k)
+    .filter(k => validSteps.has(k) || /^[a-z]+\d+~[a-z0-9]+$/.test(k)));
+  openStepsSet = new Set(arr(raw.openSteps).filter(id => Object.hasOwn(ITEM_BY_ID, id)));
+  ownedGearSet = new Set(arr(raw.gear).filter(id => Object.hasOwn(GEAR_BY_ID, id)));
+  notes = {};
+  for (const [id, v] of Object.entries(raw.notes && typeof raw.notes === "object" ? raw.notes : {})) {
+    if (Object.hasOwn(ITEM_BY_ID, id) && typeof v === "string" && v.trim()) notes[id] = v.slice(0, 5000);
+  }
+  const u = raw.ui && typeof raw.ui === "object" ? raw.ui : {};
+  ui = { sort: u.sort === "closest" ? "closest" : "default", group: u.group === "type" ? "type" : "area", spoilers: u.spoilers === true };
+  invOpen = raw.invOpen !== false;
+  hideCompleted = raw.hideCompleted !== false;
+  for (const id of checkedSet) if (CARD_TO_GEAR[id]) ownedGearSet.add(CARD_TO_GEAR[id]);
+  for (const g of ownedGearSet) if (GEAR_TO_CARD[g]) checkedSet.add(GEAR_TO_CARD[g]);
+  syncCollections();
+}
+setState({
+  checked: load(KEYS.checked, []), substeps: load(KEYS.sub, []), openSteps: load(KEYS.open, []), gear: load(KEYS.gear, []),
+  notes: load(KEYS.notes, {}), ui: load(KEYS.ui, {}), invOpen: load(KEYS.inv, true), hideCompleted: load(KEYS.hide, true)
+});
+
+function save() {
+  try {
+    const out = {
+      checked: [...checkedSet], sub: [...subCheckedSet], open: [...openStepsSet], gear: [...ownedGearSet],
+      inv: invOpen, hide: hideCompleted, notes, ui
+    };
+    for (const [k, v] of Object.entries(out)) localStorage.setItem(KEYS[k], JSON.stringify(v));
+  } catch (e) {}
+}
+
+// ==================== HELPERS ====================
+function reqOwned(r) { return Array.isArray(r) ? r.some(id => ownedGearSet.has(id)) : ownedGearSet.has(r); }
+function gearName(id) { return GEAR_BY_ID[id] ? GEAR_BY_ID[id].label : id; }
+function reqLabel(r) { return Array.isArray(r) ? r.map(gearName).join(" or ") : gearName(r); }
+function missingCount(item) { return (item.requiresGear || []).filter(r => !reqOwned(r)).length; }
+function escHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function isDone(item) { return checkedSet.has(item.id); }
+function gearSourceText(id) {
+  if (GEAR_TO_CARD[id]) return `Get it from the checklist entry: ${ITEM_BY_ID[GEAR_TO_CARD[id]].title}`;
+  return GEAR_BY_ID[id].how || "";
+}
+function stepProgress(item) { return item.steps.filter((_, n) => subCheckedSet.has(stepKey(item, n))).length / item.steps.length; }
+// Ready cards first, then most sub-steps done, then fewest missing; ties keep game order
+function compareClosest(a, b) {
+  const ma = missingCount(a), mb = missingCount(b);
+  if ((ma === 0) !== (mb === 0)) return ma === 0 ? -1 : 1;
+  return stepProgress(b) - stepProgress(a) || ma - mb || ORDER[a.id] - ORDER[b.id];
+}
+function sortItems(list) { return ui.sort === "closest" ? [...list].sort(compareClosest) : list; }
+
+// ==================== ACTIONS ====================
+function markItemChecked(id, checked) {
+  if (checked) checkedSet.add(id); else checkedSet.delete(id);
+  const g = CARD_TO_GEAR[id];
+  if (g) { if (checked) ownedGearSet.add(g); else ownedGearSet.delete(g); }
+  syncCollections();
+}
+function toggleGear(gearId) {
+  if (isComputed(gearId)) return;
+  const own = !ownedGearSet.has(gearId);
+  if (own) ownedGearSet.add(gearId); else ownedGearSet.delete(gearId);
+  const card = GEAR_TO_CARD[gearId];
+  if (card) { if (own) checkedSet.add(card); else checkedSet.delete(card); }
+  syncCollections();
+  save(); render();
+  if (own && card && hideCompleted) showUndoToast(card);
+}
+function setAllGear(checked) {
+  if (!checked && !confirm("Clear all items? Cards linked to them are unticked too.")) return;
+  if (checked) GEAR_ITEMS.forEach(g => ownedGearSet.add(g.id)); else ownedGearSet.clear();
+  for (const card of Object.keys(CARD_TO_GEAR)) { if (checked) checkedSet.add(card); else checkedSet.delete(card); }
+  syncCollections();
+  save(); render();
+}
+function toggleInventoryPanel() { invOpen = !invOpen; save(); renderInventory(); }
+function toggleItem(id) {
+  const now = !checkedSet.has(id);
+  markItemChecked(id, now);
+  save(); render();
+  if (now && hideCompleted) showUndoToast(id);
+}
+let toastTimer = null;
+function showUndoToast(id) {
+  const t = document.getElementById("toast");
+  t.innerHTML = `Marked <strong>${escHtml(ITEM_BY_ID[id].title)}</strong> complete (hidden). <button type="button" onclick="undoComplete('${id}')">Undo</button>`;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove("show"), 6000);
+}
+function undoComplete(id) {
+  markItemChecked(id, false);
+  document.getElementById("toast").classList.remove("show");
+  save(); render();
+}
+function toggleSubStep(subId, parentId) {
+  if (subCheckedSet.has(subId)) subCheckedSet.delete(subId); else subCheckedSet.add(subId);
+  const p = ITEM_BY_ID[parentId];
+  // Unticking a single step deliberately leaves the card (and its item) ticked
+  if (p.steps.every((_, n) => subCheckedSet.has(stepKey(p, n)))) markItemChecked(parentId, true);
+  save(); render();
+}
+function toggleStepsPanel(id) { if (openStepsSet.has(id)) openStepsSet.delete(id); else openStepsSet.add(id); save(); render(); }
+function toggleAllSteps(expand) { if (expand) ITEMS.forEach(i => openStepsSet.add(i.id)); else openStepsSet.clear(); save(); render(); }
+function toggleNotes(id) { if (notesOpen.has(id)) notesOpen.delete(id); else notesOpen.add(id); render(); }
+function setNote(id, value) {
+  if (value.trim()) notes[id] = value; else delete notes[id];
+  save(); // no full re-render, so typing isn't interrupted
+}
+// Spoilers are numbered per card in the order they are drawn
+function reveal(id, n) { revealed.add(`${id}:${n}`); render(); }
+function onSpoilersChange() {
+  ui.spoilers = document.getElementById("show-spoilers").checked;
+  if (!ui.spoilers) revealed.clear();
+  save(); render();
+}
+function onHideCompletedChange() { hideCompleted = document.getElementById("hide-completed-filter").checked; forceShowId = null; save(); render(); }
+function onGroupChange() { ui.group = document.getElementById("group-mode").value; save(); render(); }
+function onSortChange() { ui.sort = document.getElementById("sort-mode").value; save(); render(); }
+
+function jumpTo(id) {
+  if (!ITEM_BY_ID[id]) return;
+  // Remember where we were so the browser Back button returns here
+  try { history.replaceState({ y: window.scrollY, force: forceShowId, sig: jumpFilterSig }, ""); } catch (e) {}
+  forceShowId = id;
+  jumpFilterSig = JSON.stringify(readFilters());
+  render();
+  try { history.pushState({ jump: id }, ""); } catch (e) {}
+  const el = document.getElementById(`item-${id}`);
+  if (el) {
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+  }
+}
+window.addEventListener("popstate", e => {
+  const st = e.state;
+  if (!st || st.y === undefined) return;
+  forceShowId = st.force || null;
+  jumpFilterSig = st.sig || null;
+  render();
+  window.scrollTo(0, st.y);
+});
+
+function resetProgress() {
+  if (!confirm("Reset all ticked cards, items and sub-steps? (Notes are kept.)")) return;
+  checkedSet.clear(); subCheckedSet.clear(); ownedGearSet.clear(); revealed.clear(); syncCollections();
+  save(); render();
+}
+
+// ==================== EXPORT / IMPORT ====================
+function buildExport() {
+  return {
+    app: "silver-pines-checklist", version: APP_VERSION, exportedAt: new Date().toISOString(),
+    checked: [...checkedSet], substeps: [...subCheckedSet], gear: [...ownedGearSet], notes,
+    openSteps: [...openStepsSet], hideCompleted, invOpen, ui
+  };
+}
+function exportProgress() {
+  const blob = new Blob([JSON.stringify(buildExport(), null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `silver-pines-progress-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function checkSave(data) {
+  if (!data || data.app !== "silver-pines-checklist") throw new Error("This file isn't a Silver Pines checklist save.");
+}
+function applyImport(data) {
+  checkSave(data);
+  const spoilers = ui.spoilers; // an imported file never switches spoilers on
+  setState(data); ui.spoilers = spoilers; save(); render();
+}
+function importProgress(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      checkSave(data);
+      if (confirm("Replace your current progress with the imported file?")) applyImport(data);
+    } catch (e) { alert("Couldn't import: " + e.message); }
+    input.value = "";
+  };
+  reader.onerror = () => { alert("Couldn't read that file."); input.value = ""; };
+  reader.readAsText(file);
+}
+
+// ==================== RENDERING ====================
+function itemLink(id) {
+  const it = ITEM_BY_ID[id];
+  return `<span class="link-chip ${isDone(it) ? "done" : ""}" role="button" tabindex="0" onclick="jumpTo('${id}')">${escHtml(it.title)}</span>`;
+}
+// Escape a card's text, then turn markers into spoiler buttons and card links.
+// A hidden spoiler's text is not put into the page at all.
+function rich(text, id, counter) {
+  return escHtml(text)
+    .replace(SPOILER, (m, secret) => {
+      const n = counter.n++;
+      return ui.spoilers || revealed.has(`${id}:${n}`) ? `<span class="spoiled">${secret}</span>`
+        : `<button type="button" class="spoiler" onclick="event.preventDefault();event.stopPropagation();reveal('${id}',${n})">Show spoiler</button>`;
+    })
+    .replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (m, to, label) =>
+      `<a class="step-link" role="button" tabindex="0" onclick="event.preventDefault();event.stopPropagation();jumpTo('${to}')">${label}</a>`);
+}
+
+function renderInventory() {
+  document.getElementById("inventory-panel").style.display = invOpen ? "block" : "none";
+  document.getElementById("owned-summary").textContent = `${ownedGearSet.size} / ${GEAR_ITEMS.length} on hand`;
+  const groups = {};
+  for (const g of GEAR_ITEMS) (groups[g.group] = groups[g.group] || []).push(g);
+  let html = "";
+  for (const [name, list] of Object.entries(groups)) {
+    html += `<div class="inv-group-title">${name}</div><div class="inv-grid">`;
+    for (const g of list) {
+      const own = ownedGearSet.has(g.id);
+      const src = gearSourceText(g.id);
+      const card = GEAR_TO_CARD[g.id];
+      html += `
+        <label class="inv-item ${own ? "owned" : ""}" title="${escHtml(src)}">
+          <input type="checkbox" ${own ? "checked" : ""} ${isComputed(g.id) ? "disabled" : ""} onchange="toggleGear('${g.id}')" />
+          <span class="inv-text"><span class="inv-label">${escHtml(g.label)}</span><span class="inv-how">${escHtml(src)}</span>${card ? `<span class="inv-jump"><a href="#" onclick="event.preventDefault();event.stopPropagation();jumpTo('${card}')">${escHtml(ITEM_BY_ID[card].title)}</a></span>` : ""}</span>
+        </label>`;
+    }
+    html += `</div>`;
+  }
+  document.getElementById("inventory-grid-container").innerHTML = html;
+}
+
+function updateStats() {
+  const card = (label, value) => `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`;
+  let html = card("All Cards", `${ITEMS.filter(isDone).length} / ${ITEMS.length}`);
+  for (const [type, t] of Object.entries(TYPES)) {
+    const all = ITEMS.filter(i => i.type === type);
+    if (all.length) html += card(t.title, `${all.filter(isDone).length} / ${all.length}`);
+  }
+  document.getElementById("stats").innerHTML = html;
+}
+
+function renderCard(item, query) {
+  const done = isDone(item);
+  const open = openStepsSet.has(item.id) || Boolean(query);
+  const missing = missingCount(item);
+  const doneSteps = item.steps.filter((_, n) => subCheckedSet.has(stepKey(item, n))).length;
+  const counter = { n: 0 };
+  const desc = rich(item.desc, item.id, counter);
+  const req = rich(item.req, item.id, counter);
+
+  const chips = (item.requiresGear || []).map(r => {
+    const own = reqOwned(r);
+    const ids = Array.isArray(r) ? r : [r];
+    const src = ids.map(id => GEAR_TO_CARD[id]).find(Boolean);
+    const tip = ids.map(id => `${gearName(id)}: ${gearSourceText(id)}`).join(" | ");
+    const click = !own && src ? ` clickable" role="button" tabindex="0" onclick="jumpTo('${src}')` : "";
+    return `<span class="gear-chip ${own ? "have" : "need"}${click}" title="${escHtml(tip)}">${own ? "✓" : "✗"} ${escHtml(reqLabel(r))}</span>`;
+  }).join("");
+
+  // For every missing requirement: where it comes from, shown in the open
+  const howTo = (item.requiresGear || []).filter(r => !reqOwned(r)).map(r => {
+    const parts = (Array.isArray(r) ? r : [r]).map(id => {
+      const src = GEAR_TO_CARD[id];
+      return `<b>${escHtml(gearName(id))}</b>${src ? " " + itemLink(src) : ": " + escHtml(gearSourceText(id))}`;
+    });
+    return `<div class="how-line">${parts.join(" <i>or</i> ")}</div>`;
+  }).join("");
+  const unlocks = UNLOCKS[item.id] || [];
+
+  const steps = item.steps.map((text, n) => {
+    const key = stepKey(item, n);
+    const sub = subCheckedSet.has(key);
+    return `
+      <label class="sub-item ${sub ? "done" : ""}">
+        <input type="checkbox" class="sub-check" ${sub ? "checked" : ""} onchange="toggleSubStep('${key}', '${item.id}')" />
+        <span class="step-num">${n + 1}.</span>
+        <span class="step-text">${rich(text, item.id, counter)}</span>
+      </label>`;
+  }).join("");
+
+  const hasNote = Boolean(notes[item.id]);
+  return `
+    <div class="item ${done ? "checked" : ""}" id="item-${item.id}">
+      <input type="checkbox" class="main-check" ${done ? "checked" : ""} onchange="toggleItem('${item.id}')" />
+      <div class="item-body">
+        <div class="item-header">
+          <span class="item-title" role="button" tabindex="0" title="Show or hide steps" onclick="toggleStepsPanel('${item.id}')">${escHtml(item.title)}</span>
+          <span class="tag ${item.type}">${TYPES[item.type].tag}</span>
+          <span class="tag day">${escHtml(item.area)}</span>
+          ${missing === 0 ? `<span class="tag ready">Ready</span>` : `<span class="tag missing">Missing ${missing}</span>`}
+          ${item.missable ? `<span class="tag missing">⚠ Missable</span>` : ""}
+          ${hasNote ? `<span class="tag note">📝 Note</span>` : ""}
+        </div>
+        <div class="item-desc">${desc}</div>
+        <div class="req-block">
+          ${item.missable ? `<div class="req-row"><span class="req-label">Missable</span><span class="cond-text">${escHtml(item.missable)}</span></div>` : ""}
+          ${chips ? `<div class="req-row"><span class="req-label">Required</span>${chips}</div>` : ""}
+          <div class="req-row"><span class="req-label">Conditions</span><span class="cond-text">${req}</span></div>
+          ${howTo ? `<div class="req-row how-row"><span class="req-label">How to get</span><div class="how-list">${howTo}</div></div>` : ""}
+          ${unlocks.length ? `<div class="req-row"><span class="req-label">Unlocks</span>${unlocks.map(itemLink).join("")}</div>` : ""}
+        </div>
+        <div class="item-meta">
+          <a href="${escHtml(item.guide)}" target="_blank" rel="noopener noreferrer">Guide Link ↗</a>
+          <button type="button" class="toggle-steps-btn" onclick="toggleStepsPanel('${item.id}')">${open ? "Hide Steps" : "Steps"} (${doneSteps}/${item.steps.length})</button>
+          <button type="button" class="toggle-steps-btn" onclick="toggleNotes('${item.id}')">${notesOpen.has(item.id) ? "Close Notes" : hasNote ? "Edit Notes" : "Add Notes"}</button>
+        </div>
+        ${notesOpen.has(item.id) ? `<textarea class="notes-box" placeholder="Your notes for this card (saved automatically)..." oninput="setNote('${item.id}', this.value)">${escHtml(notes[item.id] || "")}</textarea>` : ""}
+        <div class="sub-checklist ${open ? "open" : ""}">${steps}</div>
+      </div>
+    </div>`;
+}
+
+function readFilters() {
+  const val = id => document.getElementById(id).value;
+  return {
+    query: val("search").trim().toLowerCase(), type: val("type-filter"), area: val("area-filter"),
+    status: val("status-filter"), ownedOnly: document.getElementById("owned-only-filter").checked
+  };
+}
+function matches(item, f) {
+  if (f.type !== "all" && item.type !== f.type) return false;
+  if (f.area !== "all" && item.area !== f.area) return false;
+  if (f.ownedOnly && missingCount(item) > 0) return false;
+  if (f.status === "checked" && !isDone(item)) return false;
+  if (f.status === "unchecked" && isDone(item)) return false;
+  if (hideCompleted && isDone(item) && f.status !== "checked") return false;
+  if (f.query) {
+    // spoiler text is removed first, so searching can never confirm a hidden code
+    const hay = [item.title, item.desc, item.area, item.req, item.missable || "", ...(item.requiresGear || []).map(reqLabel), ...item.steps]
+      .join(" ").replace(SPOILER, "").toLowerCase() + " " + (notes[item.id] || "").toLowerCase();
+    if (!hay.includes(f.query)) return false;
+  }
+  return true;
+}
+
+function renderChecklist(f) {
+  const filtered = ITEMS.filter(i => i.id === forceShowId || matches(i, f));
+  if (!filtered.length) {
+    return `<div class="empty-state">No matching cards found.${hideCompleted ? " (Completed cards are hidden — untick “Hide Completed” to see them.)" : ""}</div>`;
+  }
+  const byType = ui.group === "type";
+  const keyOf = i => byType ? i.type : i.area;
+  const groups = {};
+  for (const item of filtered) (groups[keyOf(item)] = groups[keyOf(item)] || []).push(item);
+  const keys = byType ? Object.keys(TYPES).filter(k => groups[k]) : Object.keys(groups);
+  return keys.map(key => {
+    const all = ITEMS.filter(i => keyOf(i) === key);
+    const done = all.filter(isDone).length;
+    const pct = Math.round((done / all.length) * 100);
+    return `
+      <div class="section-title">
+        <span>${byType ? TYPES[key].title : escHtml(key)}</span>
+        <span class="section-count">${done} / ${all.length} collected · ${pct}%</span>
+      </div>
+      <div class="region-progress"><div style="width:${pct}%"></div></div>
+      <div class="checklist">${sortItems(groups[key]).map(i => renderCard(i, f.query)).join("")}</div>`;
+  }).join("");
+}
+
+function render() {
+  // A jumped-to card stays visible only until a filter or search changes
+  if (forceShowId && JSON.stringify(readFilters()) !== jumpFilterSig) forceShowId = null;
+  const y = window.scrollY;
+  renderInventory();
+  updateStats();
+  document.getElementById("hide-completed-filter").checked = hideCompleted;
+  document.getElementById("show-spoilers").checked = ui.spoilers;
+  document.getElementById("sort-mode").value = ui.sort;
+  document.getElementById("group-mode").value = ui.group;
+  document.getElementById("app").innerHTML = renderChecklist(readFilters());
+  if (window.scrollY !== y) window.scrollTo(0, y); // keep your place after clicks
+}
+
+// Keyboard support: Enter/Space activates anything marked role="button"
+document.addEventListener("keydown", e => {
+  const el = e.target;
+  if ((e.key === "Enter" || e.key === " ") && el && el.getAttribute && el.getAttribute("role") === "button") {
+    e.preventDefault();
+    el.click();
+  }
+});
+
+// Build the category and area lists from the data
+{
+  document.getElementById("type-filter").innerHTML = `<option value="all">All Categories (${ITEMS.length})</option>` + Object.entries(TYPES)
+    .map(([k, t]) => [k, t, ITEMS.filter(i => i.type === k).length]).filter(x => x[2])
+    .map(([k, t, n]) => `<option value="${k}">${t.title} (${n})</option>`).join("");
+  document.getElementById("area-filter").innerHTML = `<option value="all">All Areas</option>` +
+    [...new Set(ITEMS.map(i => i.area))].map(r => `<option value="${escHtml(r)}">${escHtml(r)}</option>`).join("");
+}
+
+render();
+</script>
+</body>
+</html>
