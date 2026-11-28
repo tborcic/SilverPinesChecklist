@@ -1,8 +1,7 @@
 # Silver Pines checklist — design
 
 ## Intent
-A guide and progress checklist for Silver Pines (Wych Elm / Team17, 2026), built like the
-Zelda checklists. Entries say exactly where to go and what to do, cross-checked between
+A guide and progress checklist for Silver Pines (Wych Elm / Team17, 2026). Entries say exactly where to go and what to do, cross-checked between
 four guides.
 
 ## Goals
@@ -16,9 +15,9 @@ four guides.
 - Publishing or a GitHub repository, until asked.
 
 ## Approaches
-1. **Category cards on the Ocarina of Time app (chosen by the user: category cards; reusing
+1. **Category cards on an existing checklist app (chosen by the user: category cards; reusing
    that app is my call).** It already has requirements, gear sync, filters, notes, links,
-   export / import and tests. Zelda-only parts (child/adult, day/night, hearts) are removed.
+   export / import and tests. Parts that do not apply are removed.
 2. Walkthrough in story order. Offered; the user chose category cards instead.
 3. A new app from scratch. No benefit over 1.
 

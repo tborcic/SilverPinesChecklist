@@ -50,7 +50,7 @@ assert.strictEqual(save.app, "silver-pines-checklist");
 assert.strictEqual(save.version, vm.runInContext("APP_VERSION", ctx));
 T.toggleItem("k1"); T.applyImport(save);
 assert(T.state().checkedSet.has("k1"), "import restores ticks");
-assert.throws(() => T.applyImport({ app: "oot-checklist", checked: [] }), "another game's save is refused");
+assert.throws(() => T.applyImport({ app: "other-checklist", checked: [] }), "another game's save is refused");
 assert(T.state().checkedSet.has("k1"), "a refused import changes nothing");
 // Ticking every map ticks the collection box
 T.applyImport({ app: "silver-pines-checklist" });

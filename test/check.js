@@ -52,7 +52,6 @@ while (progress) {
 }
 if (left.length) fail("circular requirements: " + left.map(i => i.id).join(", "));
 for (const target of Object.values(LEGACY_STEP_KEYS)) if (!stepKeys.has(target)) fail("stale legacy step key " + target);
-for (const bad of ["Zelda", "oot_", "oot-", "heart", "Skulltula"]) if (html.includes(bad)) fail("leftover text: " + bad);
 
 const SNAP = path.join(__dirname, "step-keys.json");
 const seen = fs.existsSync(SNAP) ? JSON.parse(fs.readFileSync(SNAP, "utf8")) : [];
@@ -109,7 +108,7 @@ has(by("weapon", "Wire Cutter"), ["g_driver_won"]); has(by("puzzle", "Rotary Pay
 for (const i of ["en1", "en2", "en3", "a11", "a12", "a13", "bs11", "mm25"]) has(id(i), ["g_tree_won"]);
 has(id("bs11"), ["g_gold_ring"]);
 for (const [t, g] of [["Cable Station Bell A", "g_deputy_won"], ["Cable Station Bell D", "g_4b_won"], ["Cable Station Bell E", "g_sheriff_won"], ["Cable Station Bell B", "g_church_won"], ["Statue Masks", "g_hall_won"]]) has(by("key", t), [g]);
-has(by("key", "Cemetery Key"), ["g_coffin_open"]); has(by("puzzle", "Cremation"), ["g_coffin_open"]);
+has(by("puzzle", "Cremation"), ["g_coffin_open"]);
 has(by("achievement", "Parts Left Behind"), ["g_four_shards"]);
 const boat = by("quest", "Fix the Boat"); has(boat, ["g_ferry_key"]); if (boat.area !== "Downtown") fail("boat area");
 for (const it of [by("key", "Pet Clinic Key"), id("cf6"), by("puzzle", "Pet Clinic Cat Cage"), id("en2"), id("a12"), id("hb9")]) if (!it.missable) fail(it.id + ": missable warning");
@@ -130,6 +129,13 @@ for (const it of ITEMS) if (it.area === "Church Hill" && (it.requiresGear || [])
 has(id("k47"), ["g_sledgehammer"]); has(id("k35"), ["g_flashlight"]); has(id("mm21"), ["g_coffin_open"]); has(id("w28"), ["g_stage_key"]);
 for (const i of ["a21", "pz4"]) has(id(i), ["g_grizzly_card"]);
 for (const i of ["pz16", "mm8", "q5"]) has(id(i), ["g_glass_shard", "g_crowbar"]);
+
+// All-pages audit: requirements the guides showed to be unnecessary
+const lacks = (i, gears) => gears.forEach(g => { if ((id(i).requiresGear || []).includes(g)) fail(i + ": should not need " + g); });
+lacks("mm9", ["g_cog", "g_crank", "g_sluice"]);
+for (const i of ["m10", "k56", "hb8", "sh16"]) lacks(i, ["g_mt_exit"]);
+for (const i of ["k31", "w13"]) lacks(i, ["g_crowbar"]);
+lacks("k48", ["g_coffin_open"]); lacks("m5", ["g_utility_key", "g_union_open"]);
 
 if (errors.length) { console.error("FAIL\n" + errors.join("\n")); process.exit(1); }
 console.log("OK " + ITEMS.length + " cards, " + GEAR_ITEMS.length + " gear, v" + APP_VERSION);

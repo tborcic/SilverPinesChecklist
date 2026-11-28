@@ -21,7 +21,7 @@
 ## Review Focus
 - A spoiler visible before clicking: in card titles, search results, gear list, "Unlocks" chips or tooltips.
 - A card shown as available while a key, tool or boss it needs is unticked.
-- Importing a Zelda save: refused, nothing changes.
+- Importing another game's save: refused, nothing changes.
 - Missable things without a warning.
 - Phone width: no sideways scrolling.
 
@@ -53,8 +53,8 @@ Spoilers: `[[?text]]` in `desc`, `req` or a step renders as a button that reveal
 
 ### Task 1: Shell, rules and Miner Diner samples
 - [ ] `CLAUDE.md`: copy the rules from OOTchecklist, replacing game-specific lines.
-- [ ] `test/check.js`: unique ids; prefix matches type; known gear; steps present; no spoiler markers in titles or gear labels; no circular requirements; legacy and snapshot rules; no leftover "Zelda", "oot_" or "heart".
-- [ ] `test/smoke.js`: spoiler text absent from rendered HTML until revealed, including with a search matching it; owned-only hides unmet cards; gear sync; export/import; Zelda save refused.
+- [ ] `test/check.js`: unique ids; prefix matches type; known gear; steps present; no spoiler markers in titles or gear labels; no circular requirements; legacy and snapshot rules.
+- [ ] `test/smoke.js`: spoiler text absent from rendered HTML until revealed, including with a search matching it; owned-only hides unmet cards; gear sync; export/import; another game's save refused.
 - [ ] Run both; expect failure.
 - [ ] Build `index.html`: remove age, day/night, heart and token code; add area filter, spoiler rendering, missable badge, counters per category.
 - [ ] Sample cards from the Miner Diner: Diner Key, radio frequency puzzle, diner coffee machine, Outskirts map.

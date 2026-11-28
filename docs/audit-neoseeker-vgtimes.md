@@ -1,5 +1,5 @@
 # Audit: cards against Neoseeker (NS) and VGTimes (VG)
-Status: all **W** and **E** items were applied in v0.8.0. **S**, **D** and the unnumbered "Minor" notes were not applied; D5 is noted on `pz10`.
+Status: all **W** and **E** items were applied in v0.8.0. S1, S2, S4, S6, S7 and S8 followed in v0.9.0 (see `audit-all-pages.md`); S3, S5, S9 were kept strict. The other **D** items and the "Minor" notes were not applied.
 
 The comparison was made against v0.7.0. Spoilers are `[[?...]]`.
 Tags: **W** wrong or vague, **E** showing too early, **S** too strict, **D** guides disagree.

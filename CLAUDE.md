@@ -1,6 +1,6 @@
 # Silver Pines checklist — working rules
 
-A category-card checklist and guide for Silver Pines, built like the Zelda checklists.
+A category-card checklist and guide for Silver Pines.
 Design: `docs/superpowers/specs/2026-11-27-silver-pines-checklist-design.md`.
 
 ## Git and deploying
@@ -36,3 +36,21 @@ Design: `docs/superpowers/specs/2026-11-27-silver-pines-checklist-design.md`.
 - https://vgtimes.com/guides/170838-silver-pines-walkthrough-all-puzzles-codes-and-key-items.html
 - https://www.neoseeker.com/silver-pines/walkthrough
 - https://bonus-action.com/guides/silver-pines-walkthrough-all-puzzles-codes-key-locations/
+
+## Reading sources cheaply
+- Save guide pages as text first: `python tools/save_pages.py URL` (or a `.txt` list,
+  or a page saved from the browser with Ctrl+S). Output goes to `pages/`.
+- Search `pages/` and read only the part you need. Do not re-fetch a saved page.
+- One session per chapter or topic. Take short notes (steps in order, items, warnings,
+  source file), write from the notes, and open the original only to check a detail.
+- Use page text, not screenshots, for reading. A smaller model is enough for extraction.
+- Neoseeker's walkthrough URL is only a landing page; the content is on its subpages.
+- `pages/` holds other people's writing. It stays out of git.
+- The project stays open source.
+
+## Context tools (conclusions, 2026-11-28; licences from search results, not verified)
+- Graphify (Apache 2.0, earlier MIT): to be added. Building a graph from documents costs
+  tokens, so it pays off only if queried often. Check exact wording against the source file.
+- context-mode (ELv2, not open source): optional, only if usage stays high.
+- Headroom (Apache 2.0): skipped; subscription and desktop app support unconfirmed.
+- agentmemory (Apache 2.0): skipped; does not help with reading.
