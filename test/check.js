@@ -18,7 +18,7 @@ new vm.Script(block("app")); // syntax only
 const { APP_VERSION, GEAR_ITEMS, ITEMS, CARD_TO_GEAR, LEGACY_STEP_KEYS, hashText } = ctx.D;
 
 const PREFIX = { puzzle: "pz", key: "k", weapon: "w", map: "m", memento: "mm", shard: "sh", bag: "hb",
-  coffee: "cf", quest: "q", boss: "bs", achievement: "a", ending: "en" };
+  coffee: "cf", quest: "q", boss: "bs", ending: "en" };
 const gear = new Set(GEAR_ITEMS.map(g => g.id));
 if (gear.size !== GEAR_ITEMS.length) fail("duplicate gear id");
 const ids = new Set(), stepKeys = new Set();
@@ -84,7 +84,7 @@ for (const it of ITEMS.filter(i => i.type === "boss")) {
   if (!it.title.startsWith("Fight — ")) fail(it.id + ": boss titles name the place only");
   if (/sheriff'?s? boss|deputy|driver|tree|creature/i.test(it.title)) fail(it.id + ": boss title gives it away");
 }
-for (const [t, n] of Object.entries({ map: 11, bag: 9, coffee: 7, memento: 25, shard: 16, achievement: 23, ending: 3, quest: 9 })) if (count(t) !== n) fail("expected " + n + " " + t + " cards, found " + count(t));
+for (const [t, n] of Object.entries({ map: 11, bag: 9, coffee: 7, memento: 25, shard: 16, achievement: 0, ending: 3, quest: 9 })) if (count(t) !== n) fail("expected " + n + " " + t + " cards, found " + count(t));
 // Gates that open an area must be required by the cards behind them
 const needs = (id, g) => (ITEMS.find(i => i.id === id).requiresGear || []).includes(g) || fail(id + ": should need " + g);
 needs("k7", "g_motel_gate");
@@ -94,7 +94,7 @@ const by = (t, title) => ITEMS.find(i => i.type === t && i.title.startsWith(titl
 const id = i => ITEMS.find(x => x.id === i);
 const has = (it, gears) => gears.forEach(g => { if (!(it.requiresGear || []).includes(g)) fail(it.id + " (" + it.title + "): should need " + g); });
 for (const it of ITEMS) if ((it.requiresGear || []).some(g => g === "g_union_open" || g === "g_utility_key")) has(it, ["g_flashlight"]);
-for (const it of ITEMS) if ((it.requiresGear || []).includes("g_ferry_key") && !["bs1", "mm3", "a1"].includes(it.id)) has(it, ["g_tunnel_won"]);
+for (const it of ITEMS) if ((it.requiresGear || []).includes("g_ferry_key") && !["bs1", "mm3"].includes(it.id)) has(it, ["g_tunnel_won"]);
 has(by("puzzle", "Union Basement Lockbox"), ["g_level3_key"]); has(by("key", "Gasoline"), ["g_level3_key"]);
 has(by("key", "Tower Key"), ["g_stage_key"]); has(by("key", "Cyan"), ["g_manhole_key"]);
 has(by("puzzle", "Metal Spikes"), ["g_sledgehammer"]); has(by("memento", "Red Driving Glove"), ["g_sledgehammer"]);
@@ -105,13 +105,14 @@ has(by("key", "Bowling Car Key"), ["g_sewer_key", "g_sledgehammer"]); has(by("me
 has(by("key", "License Plate"), ["g_north_key"]);
 for (const t of ["Rotary Dial"]) has(by("key", t), ["g_driver_won"]);
 has(by("weapon", "Wire Cutter"), ["g_driver_won"]); has(by("puzzle", "Rotary Payphone"), ["g_driver_won"]);
-for (const i of ["en1", "en2", "en3", "a11", "a12", "a13", "bs11", "mm25"]) has(id(i), ["g_tree_won"]);
+for (const i of ["en1", "en2", "en3", "bs11", "mm25"]) has(id(i), ["g_tree_won"]);
 has(id("bs11"), ["g_gold_ring"]);
 for (const [t, g] of [["Cable Station Bell A", "g_deputy_won"], ["Cable Station Bell D", "g_4b_won"], ["Cable Station Bell E", "g_sheriff_won"], ["Cable Station Bell B", "g_church_won"], ["Statue Masks", "g_hall_won"]]) has(by("key", t), [g]);
 has(by("puzzle", "Cremation"), ["g_coffin_open"]);
-has(by("achievement", "Parts Left Behind"), ["g_four_shards"]);
+// Achievements were removed on request, with the boxes only they used
+for (const g of ["g_four_shards","g_all_maps","g_all_bags","g_all_coffee","g_all_shards"]) if (gear.has(g)) fail(g + ": nothing needs this box any more");
 const boat = by("quest", "Fix the Boat"); has(boat, ["g_ferry_key"]); if (boat.area !== "Downtown") fail("boat area");
-for (const it of [by("key", "Pet Clinic Key"), id("cf6"), by("puzzle", "Pet Clinic Cat Cage"), id("en2"), id("a12"), id("hb9")]) if (!it.missable) fail(it.id + ": missable warning");
+for (const it of [by("key", "Pet Clinic Key"), id("cf6"), by("puzzle", "Pet Clinic Cat Cage"), id("en2"), id("hb9")]) if (!it.missable) fail(it.id + ": missable warning");
 for (const it of [by("memento", "Cat Collar"), by("quest", "Free the Cat")]) has(it, ["g_union_open", "g_level3_key"]);
 if (!by("memento", "Cat Collar").missable.includes("3C")) fail("cat collar: name apartment 3C");
 for (const it of [by("weapon", "Switchblade"), by("weapon", "Omega Rifle")]) if (/Leave ending|Live ending/.test(it.req.replace(/\[\[\?[^\]]+\]\]/g, ""))) fail(it.id + ": ending named openly");
@@ -127,7 +128,7 @@ if (!/\.container \{[^}]*padding/.test(html)) fail("no side padding on phones");
 for (const i of ["k27", "pz11", "k25", "k29"]) has(id(i), ["g_north_key"]);
 for (const it of ITEMS) if (it.area === "Church Hill" && (it.requiresGear || []).includes("g_glass_shard")) has(it, ["g_crowbar"]);
 has(id("k47"), ["g_sledgehammer"]); has(id("k35"), ["g_flashlight"]); has(id("mm21"), ["g_coffin_open"]); has(id("w28"), ["g_stage_key"]);
-for (const i of ["a21", "pz4"]) has(id(i), ["g_grizzly_card"]);
+for (const i of ["pz4"]) has(id(i), ["g_grizzly_card"]);
 for (const i of ["pz16", "mm8", "q5"]) has(id(i), ["g_glass_shard", "g_crowbar"]);
 
 // All-pages audit: requirements the guides showed to be unnecessary
@@ -142,7 +143,7 @@ has(id("w31"), ["g_ending1"]); has(id("w32"), ["g_ending3"]);
 if (CARD_TO_GEAR.en1 !== "g_ending1" || CARD_TO_GEAR.en3 !== "g_ending3") fail("endings should give their gear");
 
 // A reward behind a puzzle waits for the puzzle itself, not only for the way to it
-for (const [puzzle, [gearId, cards]] of Object.entries({"pz2":["g_freezer",["k5"]],"pz4":["g_locker_code",["w4","pz5"]],"pz5":["g_room3_safe",["q1"]],"pz6":["g_shed_box",["k14"]],"pz7":["g_backlot",["w6"]],"pz8":["g_ammo_cage",["w7"]],"pz9":["g_bird_cage",["mm6"]],"pz11":["g_paint_safe",["k25"]],"pz12":["g_cell_open",["bs2"]],"pz14":["g_super_box",["k38","w15"]],"pz15":["g_union_box",["k40"]],"pz16":["g_cat_cage",["mm8","q5"]],"pz18":["g_clock",["mm19"]],"pz19":["g_statues",["k44"]],"pz21":["g_cremation",["k49"]],"pz22":["g_cube_gate",["k50","bs8","a6"]],"pz23":["g_shack_crate",["w20"]],"pz26":["g_ship_hatch",["bs5","mm10","q4"]],"pz33":["g_spikes",["bs10"]]})) {
+for (const [puzzle, [gearId, cards]] of Object.entries({"pz2":["g_freezer",["k5"]],"pz4":["g_locker_code",["w4","pz5"]],"pz5":["g_room3_safe",["q1"]],"pz6":["g_shed_box",["k14"]],"pz7":["g_backlot",["w6"]],"pz8":["g_ammo_cage",["w7"]],"pz9":["g_bird_cage",["mm6"]],"pz11":["g_paint_safe",["k25"]],"pz12":["g_cell_open",["bs2"]],"pz14":["g_super_box",["k38","w15"]],"pz15":["g_union_box",["k40"]],"pz16":["g_cat_cage",["mm8","q5"]],"pz18":["g_clock",["mm19"]],"pz19":["g_statues",["k44"]],"pz21":["g_cremation",["k49"]],"pz22":["g_cube_gate",["k50","bs8"]],"pz23":["g_shack_crate",["w20"]],"pz26":["g_ship_hatch",["bs5","mm10","q4"]],"pz33":["g_spikes",["bs10"]]})) {
   if (CARD_TO_GEAR[puzzle] !== gearId) fail(puzzle + ": should give " + gearId);
   cards.forEach(c => has(id(c), [gearId]));
 }

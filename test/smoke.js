@@ -19,11 +19,16 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(block("data"), ctx);
-vm.runInContext(block("app") + "\n;this.T = { toggleItem, toggleGear, setAllGear, toggleAllSteps, toggleUnlocks, reveal, onSpoilersChange, buildExport, applyImport, state: () => ({ checkedSet, ownedGearSet }) };", ctx);
+vm.runInContext(block("app") + "\n;this.T = { toggleItem, toggleGear, setAllGear, toggleAllSteps, toggleUnlocks, onOwnedOnlyChange, reveal, onSpoilersChange, buildExport, applyImport, state: () => ({ checkedSet, ownedGearSet }) };", ctx);
 const T = ctx.T;
 const page = () => el("app").innerHTML + el("inventory-grid-container").innerHTML;
 const render = () => vm.runInContext("render()", ctx);
 
+const owned = () => el("owned-only-filter").checked;
+const setOwned = on => { el("owned-only-filter").checked = on; T.onOwnedOnlyChange(); };
+render();
+assert(owned() && !page().includes('id="item-m1"') && page().includes('id="item-pz1"'), "Items I Have On Me starts on");
+setOwned(false);
 T.toggleAllSteps(true);
 assert(page().includes('id="item-pz1"'), "cards render");
 assert(!page().includes("89.0"), "spoiler is hidden, including in steps and tooltips");
@@ -36,9 +41,9 @@ el("show-spoilers").checked = true; T.onSpoilersChange();
 assert(!page().includes('class="spoiler"'), "the switch reveals everything");
 el("show-spoilers").checked = false; T.onSpoilersChange();
 
-el("owned-only-filter").checked = true; render();
+setOwned(true);
 assert(!page().includes('id="item-m1"'), "a card with a missing key is hidden by Items I Have On Me");
-el("owned-only-filter").checked = false; render();
+setOwned(false);
 T.toggleItem("k1");
 assert(T.state().ownedGearSet.has("g_diner_key"), "ticking a card ticks its gear");
 T.toggleGear("g_diner_key");
@@ -52,21 +57,22 @@ T.toggleItem("k1"); T.applyImport(save);
 assert(T.state().checkedSet.has("k1"), "import restores ticks");
 assert.throws(() => T.applyImport({ app: "other-checklist", checked: [] }), "another game's save is refused");
 assert(T.state().checkedSet.has("k1"), "a refused import changes nothing");
-// Ticking every map ticks the collection box
-T.applyImport({ app: "silver-pines-checklist" });
-for (let n = 1; n <= 11; n++) T.toggleItem("m" + n);
-assert(T.state().ownedGearSet.has("g_all_maps") && !T.state().ownedGearSet.has("g_all_bags"), "collection boxes tick themselves");
+// Ticking every memento ticks the collection box
+T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
+for (let n = 1; n <= 25; n++) T.toggleItem("mm" + n);
+assert(T.state().ownedGearSet.has("g_all_mementos"), "the collection box ticks itself");
 
-// "All of a kind" boxes follow their cards both ways, and bulk or manual ticks cannot force them
-T.toggleItem("m1");
-assert(!T.state().ownedGearSet.has("g_all_maps"), "unticking one map unticks the box");
-T.toggleGear("g_all_bags");
-assert(!T.state().ownedGearSet.has("g_all_bags"), "the box cannot be ticked by hand");
+// The box follows its cards both ways, and bulk or manual ticks cannot force it
+T.toggleItem("mm1");
+assert(!T.state().ownedGearSet.has("g_all_mementos"), "unticking one memento unticks the box");
+T.toggleGear("g_all_mementos");
+assert(!T.state().ownedGearSet.has("g_all_mementos"), "the box cannot be ticked by hand");
 T.setAllGear(true);
-assert(!T.state().ownedGearSet.has("g_all_bags"), "Check All does not fake a collection");
-T.applyImport({ app: "silver-pines-checklist" });
-for (let n = 1; n <= 4; n++) T.toggleItem("sh" + n);
-assert(T.state().ownedGearSet.has("g_four_shards"), "four shards");
+assert(!T.state().ownedGearSet.has("g_all_mementos"), "Check All does not fake a collection");
+
+// A save that ticked a removed achievement card still loads, without it
+T.applyImport({ app: "silver-pines-checklist", checked: ["a1", "k1"] });
+assert.deepStrictEqual([...T.state().checkedSet], ["k1"], "removed cards are dropped from old saves");
 
 // Importing never switches spoilers on
 el("show-spoilers").checked = false; T.onSpoilersChange();
@@ -74,7 +80,7 @@ T.applyImport({ app: "silver-pines-checklist", ui: { spoilers: true } });
 assert(page().includes('class="spoiler"') || !el("app").innerHTML.includes("spoiled"), "import keeps your spoiler setting");
 
 // A long Unlocks list starts folded, and stays open through a redraw once opened
-T.applyImport({ app: "silver-pines-checklist" });
+T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
 const unlockChips = id => {
   const card = el("app").innerHTML.split('id="item-' + id + '"')[1].split('class="item-meta"')[0];
   return (card.split(">Unlocks</span>")[1].match(/class="link-chip/g) || []).length;
@@ -89,7 +95,7 @@ T.toggleUnlocks("bs1");
 assert(unlockChips("bs1") <= 8, "it folds again");
 
 // No card is listed above a card it needs from the same section
-T.applyImport({ app: "silver-pines-checklist" });
+T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
 const misplaced = () => vm.runInContext(`(() => {
   const out = [];
   for (const section of document.getElementById("app").innerHTML.split('class="section-title"').slice(1)) {
@@ -104,7 +110,27 @@ assert.strictEqual(misplaced(), "", "listed above a prerequisite");
 const sections = [...el("app").innerHTML.matchAll(/class="section-title">\s*<span>([^<]+)</g)].map(m => m[1]);
 assert.strictEqual(sections.indexOf("Ferry Office"), sections.indexOf("Crimson Bear Motel") + 1, "the ferry office follows the motel");
 // An old save that ticked a puzzle gets its new item without re-ticking
-T.applyImport({ app: "silver-pines-checklist", checked: ["pz4"] });
+T.applyImport({ app: "silver-pines-checklist", checked: ["pz4"], ui: { ownedOnly: false } });
 assert(T.state().ownedGearSet.has("g_locker_code"), "old ticks carry over");
+
+// Items I Have On Me is remembered; a save from before it was stored starts with it on
+setOwned(false);
+assert.strictEqual(T.buildExport().ui.ownedOnly, false, "the choice is saved");
+T.applyImport({ app: "silver-pines-checklist" });
+assert(owned(), "an older save starts with it on");
+
+// Completed cards can be listed in the order they were ticked, latest first
+const shownIds = () => [...el("app").innerHTML.matchAll(/id="item-([a-z0-9]+)"/g)].map(m => m[1]);
+for (const cardId of ["cf1", "k1", "hb9", "pz1"]) T.toggleItem(cardId);
+el("status-filter").value = "history"; render();
+assert.deepStrictEqual(shownIds(), ["pz1", "hb9", "k1", "cf1"], "latest first, even with unmet requirements: " + shownIds());
+assert(el("app").innerHTML.includes("Completed, newest first"), "one list with its own heading");
+T.applyImport(JSON.parse(JSON.stringify(T.buildExport())));
+assert.deepStrictEqual(shownIds(), ["pz1", "hb9", "k1", "cf1"], "the order survives a save and load");
+T.toggleItem("cf1"); T.toggleItem("cf1");
+assert.strictEqual(shownIds()[0], "cf1", "ticking again moves a card to the top");
+T.applyImport({ app: "silver-pines-checklist" });
+assert(el("app").innerHTML.includes("Nothing completed yet"), "empty history says so");
+el("status-filter").value = "all"; render();
 
 console.log("OK smoke");

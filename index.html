@@ -182,7 +182,7 @@
     .tag.puzzle, .tag.boss, .tag.ending { background: rgba(244, 63, 94, 0.15); color: #fda4af; }
     .tag.key, .tag.weapon, .tag.quest { background: rgba(250, 204, 21, 0.15); color: var(--gold); }
     .tag.map, .tag.coffee, .tag.bag { background: rgba(56, 189, 248, 0.15); color: var(--sky); }
-    .tag.memento, .tag.shard, .tag.achievement { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; }
+    .tag.memento, .tag.shard { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; }
     .spoiler { background: #2b2247; border: 1px dashed #6b5aa8; color: #c4b5fd; border-radius: 5px; padding: 0 0.45rem; font-size: 0.8rem; cursor: pointer; }
     .spoiled { background: rgba(250, 204, 21, 0.12); color: #fde68a; border-radius: 4px; padding: 0 0.25rem; }
     .tag.ready { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
@@ -316,6 +316,7 @@
         <option value="all">Show All</option>
         <option value="unchecked">Uncollected Only</option>
         <option value="checked">Collected Only</option>
+        <option value="history">Completed, Newest First</option>
       </select>
       <select id="sort-mode" onchange="onSortChange()">
         <option value="default">Sort: Game order</option>
@@ -326,7 +327,7 @@
         <option value="type">Group: By category</option>
       </select>
       <label class="filter-toggle" title="Show only cards whose required items you have ticked">
-        <input type="checkbox" id="owned-only-filter" onchange="render()" />
+        <input type="checkbox" id="owned-only-filter" onchange="onOwnedOnlyChange()" />
         <span>Items I Have On Me</span>
       </label>
       <label class="filter-toggle" title="Hide cards you've already marked as completed">
@@ -362,7 +363,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.10.1";
+const APP_VERSION = "0.12.0";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -397,13 +398,8 @@ const GEAR_ITEMS = [
   { id: "g_spikes", group: "Progress", label: "Solved: Metal Spikes" },
   { id: "g_ending1", group: "Progress", label: "Game finished: Ending 1" },
   { id: "g_ending3", group: "Progress", label: "Game finished: Ending 3" },
-  { id: "g_four_shards", group: "Collections", label: "4 vessel shards", how: "Ticks itself when four shard cards are ticked." },
   { id: "g_gold_ring", group: "Keys and key items", label: "Ring Box opened" },
   { id: "g_all_mementos", group: "Collections", label: "All 25 mementos", how: "Ticks itself when every one of those cards is ticked." },
-  { id: "g_all_maps", group: "Collections", label: "All 11 maps", how: "Ticks itself when every one of those cards is ticked." },
-  { id: "g_all_bags", group: "Collections", label: "All 9 Hip Bags", how: "Ticks itself when every one of those cards is ticked." },
-  { id: "g_all_coffee", group: "Collections", label: "All 7 coffee machines", how: "Ticks itself when every one of those cards is ticked." },
-  { id: "g_all_shards", group: "Collections", label: "All 16 vessel shards", how: "Ticks itself when every one of those cards is ticked." },
   { id: "g_motel_gate", group: "Progress", label: "Motel Gate Opened" },
   { id: "g_sheriff_open", group: "Progress", label: "Sheriff's Office Opened" },
   { id: "g_union_open", group: "Progress", label: "Union Apartments Opened" },
@@ -2810,7 +2806,7 @@ const ITEMS = [
   { id: "q3", type: "quest", area: "Ferry Office",
     title: "Repair the Ferry",
     requiresGear: ["g_fuse_20a", "g_ferry_key", "g_tunnel_won"],
-    req: "Gives an achievement.",
+    req: "Needs a 20A fuse.",
     guide: BA,
     desc: "Lets the ferry run back to the Outskirts.",
     steps: [
@@ -2889,239 +2885,6 @@ const ITEMS = [
       "Bowling car on Silver Road: open it with the Bowling Car Key."
     ]
   },
-  { id: "a1", type: "achievement", area: "Silver Pines Outskirts",
-    title: "In the Tunnel, in a Heartbeat",
-    requiresGear: ["g_ferry_key", "g_snub"],
-    req: "Achievement 1 of 23.",
-    guide: NS + "Achievements",
-    desc: "Survive [[?the tunnel ambush on the way to the Ferry Station]].",
-    steps: [
-      "Survive [[?the tunnel ambush on the way to the Ferry Station]]."
-    ]
-  },
-  { id: "a2", type: "achievement", area: "Sheriff's Office",
-    title: "Killer Frequency",
-    requiresGear: ["g_ferry_key", "g_bridge_key", "g_flashlight", "g_sheriff_open", "g_badge", "g_license_plate", "g_tunnel_won"],
-    req: "Achievement 2 of 23.",
-    guide: NS + "Achievements",
-    desc: "Win [[?the fight with Deputy Roberts in the police station]].",
-    steps: [
-      "Win [[?the fight with Deputy Roberts in the police station]]."
-    ]
-  },
-  { id: "a3", type: "achievement", area: "Downtown",
-    title: "Down the Rabbit Hole",
-    requiresGear: ["g_ferry_key", "g_crowbar", "g_tunnel_won"],
-    req: "Achievement 3 of 23.",
-    guide: NS + "Achievements",
-    desc: "Reach the Rabbit Hole bar.",
-    steps: [
-      "Reach the Rabbit Hole bar."
-    ]
-  },
-  { id: "a4", type: "achievement", area: "Loomis Park",
-    title: "Meeting Adjourned",
-    requiresGear: ["g_ferry_key", "g_crowbar", "g_masks", "g_tunnel_won"],
-    req: "Achievement 4 of 23.",
-    guide: NS + "Achievements",
-    desc: "Place all the masks on the park statues.",
-    steps: [
-      "Place all the masks on the park statues."
-    ]
-  },
-  { id: "a5", type: "achievement", area: "Union Apartments",
-    title: "Apartment 4B",
-    requiresGear: ["g_ferry_key", "g_utility_key", "g_union_open", "g_4b_key", "g_snub", "g_flashlight", "g_tunnel_won", "g_4b_won"],
-    req: "Achievement 5 of 23.",
-    guide: NS + "Achievements",
-    desc: "Finish apartment 4B and take the bell.",
-    steps: [
-      "Finish apartment 4B and take the bell."
-    ]
-  },
-  { id: "a6", type: "achievement", area: "Church Hill",
-    title: "Midnight Mass",
-    requiresGear: ["g_ferry_key", "g_glass_shard", "g_cubes", "g_snub", "g_tunnel_won", "g_crowbar", "g_cube_gate"],
-    req: "Achievement 6 of 23.",
-    guide: NS + "Achievements",
-    desc: "Survive the fight inside the church.",
-    steps: [
-      "Survive the fight inside the church."
-    ]
-  },
-  { id: "a7", type: "achievement", area: "Sewers",
-    title: "What You Tried to Wash Away",
-    requiresGear: ["g_ferry_key", "g_manhole_key", "g_cog", "g_crank", "g_sluice", "g_sewer_key", "g_snub", "g_tunnel_won"],
-    req: "Achievement 7 of 23.",
-    guide: NS + "Achievements",
-    desc: "Open the sewer main gate and take the bell.",
-    steps: [
-      "Open the sewer main gate and take the bell."
-    ]
-  },
-  { id: "a8", type: "achievement", area: "Downtown",
-    title: "Ascension",
-    requiresGear: ["g_cable_car"],
-    req: "Achievement 8 of 23.",
-    guide: NS + "Achievements",
-    desc: "Ring the bells and ride the cable car up the mountain.",
-    steps: [
-      "Ring the bells and ride the cable car up the mountain."
-    ]
-  },
-  { id: "a9", type: "achievement", area: "Thelend Broadcasting",
-    title: "High Speed Collision",
-    requiresGear: ["g_red_door", "g_snub"],
-    req: "Achievement 9 of 23.",
-    guide: NS + "Achievements",
-    desc: "Beat [[?The Driver]].",
-    steps: [
-      "Beat [[?The Driver]]."
-    ]
-  },
-  { id: "a10", type: "achievement", area: "Thelend Broadcasting",
-    title: "Dead Air, Final Cut",
-    requiresGear: ["g_red_door", "g_snub", "g_driver_won"],
-    req: "Achievement 10 of 23.",
-    guide: NS + "Achievements",
-    desc: "Finish the broadcasting lot: after that fight, go through the red door.",
-    steps: [
-      "Finish the broadcasting lot: after that fight, go through the red door."
-    ]
-  },
-  { id: "a11", type: "achievement", area: "After the Story",
-    title: "Ending Achievement 1 of 3",
-    requiresGear: ["g_bloodied_key", "g_wire_cutter", "g_tree_won"],
-    req: "Achievement 11 of 23.",
-    missable: "Save at the payphone before the final talk so you can get the others.",
-    guide: NS + "Achievements",
-    desc: "Take [[?the Leave ending: kill Eddie]].",
-    steps: [
-      "Take [[?the Leave ending: kill Eddie]]."
-    ]
-  },
-  { id: "a12", type: "achievement", area: "After the Story",
-    title: "Ending Achievement 2 of 3",
-    requiresGear: ["g_bloodied_key", "g_gold_ring", "g_wire_cutter", "g_tree_won"],
-    req: "Achievement 12 of 23.",
-    missable: "Meet the woman in the yellow raincoat at the Pet Clinic, and then in the Town Hall night school, before you finish the broadcasting studio, or the fifth Star may never appear. Also save at the payphone before the final talk.",
-    guide: NS + "Achievements",
-    desc: "Take [[?the Rest ending: spare Eddie and place both rings backstage]].",
-    steps: [
-      "Take [[?the Rest ending: spare Eddie and place both rings backstage]]."
-    ]
-  },
-  { id: "a13", type: "achievement", area: "After the Story",
-    title: "Ending Achievement 3 of 3",
-    requiresGear: ["g_bloodied_key", "g_all_mementos", "g_wire_cutter", "g_tree_won"],
-    req: "Achievement 13 of 23.",
-    missable: "Save at the payphone before the final talk so you can get the others.",
-    guide: NS + "Achievements",
-    desc: "Take [[?the Live ending: all mementos, spare Eddie, burn them in the shack]].",
-    steps: [
-      "Take [[?the Live ending: all mementos, spare Eddie, burn them in the shack]]."
-    ]
-  },
-  { id: "a14", type: "achievement", area: "Any Area",
-    title: "Traces to Nowhere",
-    requiresGear: ["g_all_maps"],
-    req: "Achievement 14 of 23.",
-    guide: NS + "Achievements",
-    desc: "Find all the maps.",
-    steps: [
-      "Find all the maps."
-    ]
-  },
-  { id: "a15", type: "achievement", area: "Any Area",
-    title: "Burden of Memories",
-    requiresGear: ["g_all_mementos"],
-    req: "Achievement 15 of 23.",
-    guide: NS + "Achievements",
-    desc: "Find all the mementos.",
-    steps: [
-      "Find all the mementos."
-    ]
-  },
-  { id: "a16", type: "achievement", area: "Any Area",
-    title: "Parts Left Behind",
-    requiresGear: ["g_four_shards"],
-    req: "Achievement 16 of 23.",
-    guide: NS + "Achievements",
-    desc: "Unlock a second memento slot: combine four vessel shards and use the vessel.",
-    steps: [
-      "Unlock a second memento slot: combine four vessel shards and use the vessel."
-    ]
-  },
-  { id: "a17", type: "achievement", area: "Any Area",
-    title: "Memento Mori",
-    requiresGear: ["g_all_shards"],
-    req: "Achievement 17 of 23.",
-    guide: NS + "Achievements",
-    desc: "Unlock every memento slot.",
-    steps: [
-      "Unlock every memento slot."
-    ]
-  },
-  { id: "a18", type: "achievement", area: "Any Area",
-    title: "Walking Storage Box",
-    requiresGear: ["g_all_bags"],
-    req: "Achievement 18 of 23.",
-    guide: NS + "Achievements",
-    desc: "Find all nine Hip Bags.",
-    steps: [
-      "Find all nine Hip Bags."
-    ]
-  },
-  { id: "a19", type: "achievement", area: "Any Area",
-    title: "This Is My 7th Cup Today",
-    requiresGear: ["g_all_coffee"],
-    req: "Achievement 19 of 23.",
-    guide: NS + "Achievements",
-    desc: "Drink at all seven coffee machines.",
-    steps: [
-      "Drink at all seven coffee machines."
-    ]
-  },
-  { id: "a20", type: "achievement", area: "Any Area",
-    title: "A Call for Help",
-    requiresGear: [],
-    req: "Achievement 20 of 23.",
-    guide: NS + "Achievements",
-    desc: "Call 911 from any payphone (costs a coin).",
-    steps: [
-      "Call 911 from any payphone (costs a coin)."
-    ]
-  },
-  { id: "a21", type: "achievement", area: "Crimson Bear Motel",
-    title: "Call Me...",
-    requiresGear: ["g_checkin_key", "g_box_cutter", "g_motel_gate", "g_grizzly_card"],
-    req: "Achievement 21 of 23.",
-    guide: NS + "Achievements",
-    desc: "Call Room 3 from a payphone: [[?58883]].",
-    steps: [
-      "Call Room 3 from a payphone: [[?58883]]."
-    ]
-  },
-  { id: "a22", type: "achievement", area: "Ferry Office",
-    title: "Moment of Calm, Brief Respite",
-    requiresGear: ["g_ferry_key", "g_tunnel_won"],
-    req: "Achievement 22 of 23.",
-    guide: NS + "Achievements",
-    desc: "Pet the cat in the ferry office.",
-    steps: [
-      "Pet the cat in the ferry office."
-    ]
-  },
-  { id: "a23", type: "achievement", area: "Ferry Office",
-    title: "Tranquil Waters",
-    requiresGear: ["g_ferry_key", "g_fuse_20a", "g_tunnel_won"],
-    req: "Achievement 23 of 23.",
-    guide: NS + "Achievements",
-    desc: "Repair the ferry with a fuse.",
-    steps: [
-      "Repair the ferry with a fuse."
-    ]
-  },
   { id: "en1", type: "ending", area: "After the Story",
     title: "Ending 1 of 3",
     requiresGear: ["g_bloodied_key", "g_wire_cutter", "g_tree_won"],
@@ -3192,7 +2955,6 @@ const TYPES = {
   coffee: { tag: "Coffee", title: "Coffee Machines" },
   quest: { tag: "Side Quest", title: "Side Quests" },
   boss: { tag: "Boss", title: "Bosses" },
-  achievement: { tag: "Achievement", title: "Achievements" },
   ending: { tag: "Ending", title: "Endings" }
 };
 
@@ -3212,16 +2974,14 @@ for (const item of ITEMS) {
 }
 
 // Collection boxes are worked out from the cards: they cannot be ticked by hand or in bulk
-const COLLECTIONS = { g_all_mementos: "memento", g_all_maps: "map", g_all_bags: "bag", g_all_coffee: "coffee", g_all_shards: "shard" };
+const COLLECTIONS = { g_all_mementos: "memento" };
 function syncCollections() {
   for (const [gear, type] of Object.entries(COLLECTIONS)) {
     const all = ITEMS.filter(i => i.type === type);
     if (all.length && all.every(i => checkedSet.has(i.id))) ownedGearSet.add(gear); else ownedGearSet.delete(gear);
   }
-  if (ITEMS.filter(i => i.type === "shard" && checkedSet.has(i.id)).length >= 4) ownedGearSet.add("g_four_shards");
-  else ownedGearSet.delete("g_four_shards");
 }
-function isComputed(gearId) { return gearId === "g_four_shards" || Object.hasOwn(COLLECTIONS, gearId); }
+function isComputed(gearId) { return Object.hasOwn(COLLECTIONS, gearId); }
 
 // ==================== STATE ====================
 const KEYS = {
@@ -3255,7 +3015,7 @@ function setState(raw) {
     if (Object.hasOwn(ITEM_BY_ID, id) && typeof v === "string" && v.trim()) notes[id] = v.slice(0, 5000);
   }
   const u = raw.ui && typeof raw.ui === "object" ? raw.ui : {};
-  ui = { sort: u.sort === "closest" ? "closest" : "default", group: u.group === "type" ? "type" : "area", spoilers: u.spoilers === true };
+  ui = { sort: u.sort === "closest" ? "closest" : "default", group: u.group === "type" ? "type" : "area", spoilers: u.spoilers === true, ownedOnly: u.ownedOnly !== false };
   invOpen = raw.invOpen !== false;
   hideCompleted = raw.hideCompleted !== false;
   for (const id of checkedSet) if (CARD_TO_GEAR[id]) ownedGearSet.add(CARD_TO_GEAR[id]);
@@ -3380,6 +3140,7 @@ function onSpoilersChange() {
   if (!ui.spoilers) revealed.clear();
   save(); render();
 }
+function onOwnedOnlyChange() { ui.ownedOnly = document.getElementById("owned-only-filter").checked; forceShowId = null; save(); render(); }
 function onHideCompletedChange() { hideCompleted = document.getElementById("hide-completed-filter").checked; forceShowId = null; save(); render(); }
 function onGroupChange() { ui.group = document.getElementById("group-mode").value; save(); render(); }
 function onSortChange() { ui.sort = document.getElementById("sort-mode").value; save(); render(); }
@@ -3601,10 +3362,11 @@ function readFilters() {
 function matches(item, f) {
   if (f.type !== "all" && item.type !== f.type) return false;
   if (f.area !== "all" && item.area !== f.area) return false;
-  if (f.ownedOnly && missingCount(item) > 0) return false;
+  if (f.status === "history") { if (!isDone(item)) return false; } // every completed card, whatever the two switches say
+  else if (f.ownedOnly && missingCount(item) > 0) return false;
   if (f.status === "checked" && !isDone(item)) return false;
   if (f.status === "unchecked" && isDone(item)) return false;
-  if (hideCompleted && isDone(item) && f.status !== "checked") return false;
+  if (hideCompleted && isDone(item) && f.status !== "checked" && f.status !== "history") return false;
   if (f.query) {
     // spoiler text is removed first, so searching can never confirm a hidden code
     const hay = [item.title, item.desc, item.area, item.req, item.missable || "", ...(item.requiresGear || []).map(reqLabel), ...item.steps]
@@ -3617,7 +3379,21 @@ function matches(item, f) {
 function renderChecklist(f) {
   const filtered = ITEMS.filter(i => i.id === forceShowId || matches(i, f));
   if (!filtered.length) {
-    return `<div class="empty-state">No matching cards found.${hideCompleted ? " (Completed cards are hidden — untick “Hide Completed” to see them.)" : ""}</div>`;
+    const hint = f.status === "history" ? "Nothing completed yet that matches." :
+      "No matching cards found." + (f.ownedOnly ? " (Untick “Items I Have On Me” to include cards you can’t do yet.)" : "") +
+      (hideCompleted ? " (Completed cards are hidden — untick “Hide Completed” to see them.)" : "");
+    return `<div class="empty-state">${hint}</div>`;
+  }
+  if (f.status === "history") {
+    // Ticks are stored in the order they were made, so reversing them gives newest first
+    const when = new Map([...checkedSet].map((cardId, n) => [cardId, n]));
+    const newest = [...filtered].sort((a, b) => (when.get(b.id) ?? Infinity) - (when.get(a.id) ?? Infinity));
+    return `
+      <div class="section-title">
+        <span>Completed, newest first</span>
+        <span class="section-count">${checkedSet.size} / ${ITEMS.length} collected</span>
+      </div>
+      <div class="checklist">${newest.map(i => renderCard(i, f.query)).join("")}</div>`;
   }
   const byType = ui.group === "type";
   const keyOf = i => byType ? i.type : i.area;
@@ -3645,6 +3421,7 @@ function render() {
   renderInventory();
   updateStats();
   document.getElementById("hide-completed-filter").checked = hideCompleted;
+  document.getElementById("owned-only-filter").checked = ui.ownedOnly;
   document.getElementById("show-spoilers").checked = ui.spoilers;
   document.getElementById("sort-mode").value = ui.sort;
   document.getElementById("group-mode").value = ui.group;

@@ -25,7 +25,9 @@ Design: `docs/superpowers/specs/2026-11-27-silver-pines-checklist-design.md`.
   Never put a spoiler in a card title, gear label or gear hint.
 
 ## App behaviour
-- Everything obtainable is a card, not only a requirement.
+- Everything obtainable is a card, not only a requirement. Achievements are the
+  exception: they were removed on request. Do not add them back, and keep ids `a1`-`a23`
+  retired.
 - Ticking a card ticks its gear and the reverse. Unticked items still show how to get them.
 - After an in-page jump, browser Back returns to the previous position.
 - Never renumber or reuse ids. Map reworded steps in `LEGACY_STEP_KEYS`, and run
