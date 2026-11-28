@@ -124,5 +124,12 @@ if (!by("key", "Motel Room Key").steps.join(" ").includes("ferry landing")) fail
 if (!/spares him/.test(id("en2").steps.join(" ")) || !/spares him/.test(id("en3").steps.join(" "))) fail("ending wording");
 if (!/\.container \{[^}]*padding/.test(html)) fail("no side padding on phones");
 
+// Neoseeker and VGTimes audit
+for (const i of ["k27", "pz11", "k25", "k29"]) has(id(i), ["g_north_key"]);
+for (const it of ITEMS) if (it.area === "Church Hill" && (it.requiresGear || []).includes("g_glass_shard")) has(it, ["g_crowbar"]);
+has(id("k47"), ["g_sledgehammer"]); has(id("k35"), ["g_flashlight"]); has(id("mm21"), ["g_coffin_open"]); has(id("w28"), ["g_stage_key"]);
+for (const i of ["a21", "pz4"]) has(id(i), ["g_grizzly_card"]);
+for (const i of ["pz16", "mm8", "q5"]) has(id(i), ["g_glass_shard", "g_crowbar"]);
+
 if (errors.length) { console.error("FAIL\n" + errors.join("\n")); process.exit(1); }
 console.log("OK " + ITEMS.length + " cards, " + GEAR_ITEMS.length + " gear, v" + APP_VERSION);

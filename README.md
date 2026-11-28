@@ -4,7 +4,7 @@ A single-page checklist and how-to-get guide. Open `index.html` in a browser.
 Progress is saved in that browser; use Export / Import to move it.
 Codes and solutions stay hidden until you click them.
 
-**Status:** all categories filled in and audited once against GameSpew.
+**Status:** all categories filled in; audited against GameSpew, Neoseeker and VGTimes.
 
 ## Checks
 
