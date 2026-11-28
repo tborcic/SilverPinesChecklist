@@ -169,4 +169,28 @@ scrolled.length = 0; T.toggleItem(inFirst[inFirst.length - 1]);
 assert(!shown().includes(first), "the finished section is gone");
 assert.deepStrictEqual(scrolled, [[second, "start"]], "the next one is shown: " + JSON.stringify(scrolled));
 
+// On a phone the items panel starts closed, even if it was left open; elsewhere it is remembered
+const panelAtStart = (isPhone, saved) => {
+  const made = {};
+  const get = id => made[id] || (made[id] = { value: defaults[id] || "", checked: false, innerHTML: "", textContent: "", style: {}, classList: { add() {}, remove() {} } });
+  const fresh = vm.createContext({ ...ctx, document: { ...ctx.document, getElementById: get },
+    window: { ...ctx.window, matchMedia: () => ({ matches: isPhone }) },
+    localStorage: { getItem: k => (k === "sp_inv_open" ? saved : null), setItem() {} } });
+  vm.runInContext(block("data"), fresh);
+  vm.runInContext(block("app") + "\n;this.toggle = toggleInventoryPanel;", fresh);
+  const first = get("inventory-panel").style.display;
+  fresh.toggle();
+  return [first, get("inventory-panel").style.display];
+};
+assert.deepStrictEqual(panelAtStart(true, "true"), ["none", "block"], "closed on a phone, and it still opens");
+assert.deepStrictEqual(panelAtStart(true, null), ["none", "block"], "closed on a first visit by phone");
+assert.deepStrictEqual(panelAtStart(false, null), ["block", "none"], "open on a wide screen");
+assert.deepStrictEqual(panelAtStart(false, "false"), ["none", "block"], "a wide screen remembers closed");
+
+// The Steps button carries no "done so far" count
+T.applyImport({ app: "silver-pines-checklist" });
+const labels = [...el("app").innerHTML.matchAll(/class="toggle-steps-btn" onclick="toggleStepsPanel[^>]*>([^<]*)</g)].map(m => m[1]);
+assert(labels.length > 0, "steps buttons found");
+assert(labels.every(l => l === "Steps" || l === "Hide Steps"), "no count on the button: " + labels[0]);
+
 console.log("OK smoke");
