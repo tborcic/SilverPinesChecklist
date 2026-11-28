@@ -19,7 +19,7 @@ const ctx = {
 };
 vm.createContext(ctx);
 vm.runInContext(block("data"), ctx);
-vm.runInContext(block("app") + "\n;this.T = { toggleItem, toggleGear, setAllGear, toggleAllSteps, reveal, onSpoilersChange, buildExport, applyImport, state: () => ({ checkedSet, ownedGearSet }) };", ctx);
+vm.runInContext(block("app") + "\n;this.T = { toggleItem, toggleGear, setAllGear, toggleAllSteps, toggleUnlocks, reveal, onSpoilersChange, buildExport, applyImport, state: () => ({ checkedSet, ownedGearSet }) };", ctx);
 const T = ctx.T;
 const page = () => el("app").innerHTML + el("inventory-grid-container").innerHTML;
 const render = () => vm.runInContext("render()", ctx);
@@ -72,5 +72,20 @@ assert(T.state().ownedGearSet.has("g_four_shards"), "four shards");
 el("show-spoilers").checked = false; T.onSpoilersChange();
 T.applyImport({ app: "silver-pines-checklist", ui: { spoilers: true } });
 assert(page().includes('class="spoiler"') || !el("app").innerHTML.includes("spoiled"), "import keeps your spoiler setting");
+
+// A long Unlocks list starts folded, and stays open through a redraw once opened
+T.applyImport({ app: "silver-pines-checklist" });
+const unlockChips = id => {
+  const card = el("app").innerHTML.split('id="item-' + id + '"')[1].split('class="item-meta"')[0];
+  return (card.split(">Unlocks</span>")[1].match(/class="link-chip/g) || []).length;
+};
+assert(unlockChips("bs1") <= 8, "a long unlock list is folded, found " + unlockChips("bs1"));
+assert(/\+\d+ more/.test(el("app").innerHTML), "the button says how many are hidden");
+T.toggleUnlocks("bs1");
+assert(unlockChips("bs1") > 100, "opening shows them all");
+render();
+assert(unlockChips("bs1") > 100, "it stays open after a redraw");
+T.toggleUnlocks("bs1");
+assert(unlockChips("bs1") <= 8, "it folds again");
 
 console.log("OK smoke");

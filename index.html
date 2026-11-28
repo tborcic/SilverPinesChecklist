@@ -362,7 +362,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.9.1";
+const APP_VERSION = "0.9.2";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -3467,6 +3467,22 @@ function updateStats() {
   document.getElementById("stats").innerHTML = html;
 }
 
+// Long "Unlocks" lists start folded; which ones you opened is remembered until reload
+const UNLOCKS_SHOWN = 8, UNLOCKS_FOLD_ABOVE = 12;
+const openUnlocks = new Set();
+function toggleUnlocks(id) {
+  if (!openUnlocks.delete(id)) openUnlocks.add(id);
+  render();
+}
+function unlockRow(id, list) {
+  const long = list.length > UNLOCKS_FOLD_ABOVE;
+  const open = openUnlocks.has(id);
+  // The button comes first, so it stays put when the list opens or folds
+  const button = long ? `<button type="button" class="toggle-steps-btn" aria-expanded="${open}" onclick="toggleUnlocks('${id}')">${open ? "Show fewer" : `+${list.length - UNLOCKS_SHOWN} more`}</button>` : "";
+  const shown = long && !open ? list.slice(0, UNLOCKS_SHOWN) : list;
+  return `<div class="req-row"><span class="req-label">Unlocks</span>${button}${shown.map(itemLink).join("")}</div>`;
+}
+
 function renderCard(item, query) {
   const done = isDone(item);
   const open = openStepsSet.has(item.id) || Boolean(query);
@@ -3525,7 +3541,7 @@ function renderCard(item, query) {
           ${chips ? `<div class="req-row"><span class="req-label">Required</span>${chips}</div>` : ""}
           <div class="req-row"><span class="req-label">Conditions</span><span class="cond-text">${req}</span></div>
           ${howTo ? `<div class="req-row how-row"><span class="req-label">How to get</span><div class="how-list">${howTo}</div></div>` : ""}
-          ${unlocks.length ? `<div class="req-row"><span class="req-label">Unlocks</span>${unlocks.map(itemLink).join("")}</div>` : ""}
+          ${unlocks.length ? unlockRow(item.id, unlocks) : ""}
         </div>
         <div class="item-meta">
           <a href="${escHtml(item.guide)}" target="_blank" rel="noopener noreferrer">Guide Link ↗</a>
