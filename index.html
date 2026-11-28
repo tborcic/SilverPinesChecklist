@@ -362,7 +362,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.9.0";
+const APP_VERSION = "0.9.1";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -376,6 +376,8 @@ const GEAR_ITEMS = [
   { id: "g_driver_won", group: "Fights won", label: "Fight won — Stage 1" },
   { id: "g_tree_won", group: "Fights won", label: "Fight won — Beyond the Red Door" },
   { id: "g_coffin_open", group: "Progress", label: "Coffin Room Opened" },
+  { id: "g_ending1", group: "Progress", label: "Game finished: Ending 1" },
+  { id: "g_ending3", group: "Progress", label: "Game finished: Ending 3" },
   { id: "g_four_shards", group: "Collections", label: "4 vessel shards", how: "Ticks itself when four shard cards are ticked." },
   { id: "g_gold_ring", group: "Keys and key items", label: "Ring Box opened" },
   { id: "g_all_mementos", group: "Collections", label: "All 25 mementos", how: "Ticks itself when every one of those cards is ticked." },
@@ -1500,7 +1502,7 @@ const ITEMS = [
   },
   { id: "w31", type: "weapon", area: "After the Story",
     title: "Switchblade",
-    requiresGear: [],
+    requiresGear: ["g_ending1"],
     req: "Finish the game with [[?the Leave ending]]. Available in a new game.",
     guide: BA,
     desc: "An unlockable melee weapon.",
@@ -1510,7 +1512,7 @@ const ITEMS = [
   },
   { id: "w32", type: "weapon", area: "After the Story",
     title: "Omega Rifle",
-    requiresGear: [],
+    requiresGear: ["g_ending3"],
     req: "Finish the game with [[?the Live ending]]. Available in a new game.",
     guide: BA,
     desc: "An unlockable rifle.",
@@ -3144,7 +3146,7 @@ const ITEMS = [
 ];
 
 // Ticking a card ticks its gear, and the reverse
-const CARD_TO_GEAR = {"k1": "g_diner_key", "k2": "g_car_key", "k3": "g_ring_box", "k4": "g_underpass_key", "k5": "g_checkin_key", "k6": "g_fuse_40a", "k7": "g_poolside_key", "k8": "g_grizzly_card", "k9": "g_cleaning", "k10": "g_door_knob", "k11": "g_ferry_key", "k12": "g_motel_room_key", "k13": "g_motel_car_key", "k14": "g_gear_box", "k15": "g_fuse_20a", "k16": "g_quiet_hour_key", "k17": "g_projector_key", "k18": "g_bird_statuettes", "k19": "g_broken_plaque", "k20": "g_bridge_key", "k21": "g_bowling_key", "k22": "g_gate_key", "k23": "g_bathroom_key", "k24": "g_basement_key", "k25": "g_lockup_key", "k26": "g_north_key", "k27": "g_armory_key", "k28": "g_locker_key", "k29": "g_metal_handle", "k30": "g_weapon_case_key", "k31": "g_utility_case", "k32": "g_badge", "k33": "g_license_plate", "k34": "g_bell_a", "k35": "g_utility_key", "k36": "g_laundry_tokens", "k37": "g_level3_key", "k38": "g_floor4_button", "k39": "g_4b_key", "k40": "g_gasoline", "k41": "g_bell_d", "k42": "g_th_office_key", "k43": "g_masks", "k44": "g_bell_f", "k45": "g_flower_key", "k46": "g_family_key", "k47": "g_attic_key", "k48": "g_cemetery_key", "k49": "g_cubes", "k50": "g_bell_b", "k51": "g_confession_key", "k52": "g_cog", "k53": "g_sewer_key", "k54": "g_bell_e", "k55": "g_pet_clinic_key", "k56": "g_fuses_mt", "k57": "g_backdoor_key", "k58": "g_stage_key", "k59": "g_tower_key", "k60": "g_lenses", "k61": "g_rotary_dial", "w1": "g_box_cutter", "w2": "g_snub", "w3": "g_pool_net", "w4": "g_w500", "w5": "g_nailgun", "w6": "g_bat", "w7": "g_double_barrel", "w8": "g_double_action", "w9": "g_north_star", "w10": "g_flashlight", "w11": "g_blade", "w12": "g_crowbar", "w13": "g_model7", "w14": "g_six_shot", "w15": "g_1911", "w16": "g_tongs", "w17": "g_manhole_key", "w18": "g_sledgehammer", "w19": "g_crank", "w20": "g_carbine", "w21": "g_smg", "w22": "g_shovel", "w23": "g_laser", "w24": "g_pipe_bomb", "w25": "g_magnum", "w26": "g_scope", "w27": "g_mag_tube", "w28": "g_ext_mag", "w29": "g_weapon_kit", "w30": "g_wire_cutter", "w31": "g_switchblade", "w32": "g_omega", "pz3": "g_motel_gate", "pz10": "g_sheriff_open", "pz13": "g_union_open", "pz24": "g_sluice", "pz27": "g_cable_car", "pz28": "g_mt_exit", "pz29": "g_audio", "pz31": "g_red_door", "pz32": "g_bloodied_key", "mm17": "g_glass_shard", "q1": "g_gold_ring", "bs1": "g_tunnel_won", "bs2": "g_deputy_won", "bs3": "g_4b_won", "bs4": "g_hall_won", "bs6": "g_valve_won", "bs7": "g_sheriff_won", "bs8": "g_church_won", "bs9": "g_driver_won", "bs10": "g_tree_won", "pz20": "g_coffin_open"};
+const CARD_TO_GEAR = {"k1": "g_diner_key", "k2": "g_car_key", "k3": "g_ring_box", "k4": "g_underpass_key", "k5": "g_checkin_key", "k6": "g_fuse_40a", "k7": "g_poolside_key", "k8": "g_grizzly_card", "k9": "g_cleaning", "k10": "g_door_knob", "k11": "g_ferry_key", "k12": "g_motel_room_key", "k13": "g_motel_car_key", "k14": "g_gear_box", "k15": "g_fuse_20a", "k16": "g_quiet_hour_key", "k17": "g_projector_key", "k18": "g_bird_statuettes", "k19": "g_broken_plaque", "k20": "g_bridge_key", "k21": "g_bowling_key", "k22": "g_gate_key", "k23": "g_bathroom_key", "k24": "g_basement_key", "k25": "g_lockup_key", "k26": "g_north_key", "k27": "g_armory_key", "k28": "g_locker_key", "k29": "g_metal_handle", "k30": "g_weapon_case_key", "k31": "g_utility_case", "k32": "g_badge", "k33": "g_license_plate", "k34": "g_bell_a", "k35": "g_utility_key", "k36": "g_laundry_tokens", "k37": "g_level3_key", "k38": "g_floor4_button", "k39": "g_4b_key", "k40": "g_gasoline", "k41": "g_bell_d", "k42": "g_th_office_key", "k43": "g_masks", "k44": "g_bell_f", "k45": "g_flower_key", "k46": "g_family_key", "k47": "g_attic_key", "k48": "g_cemetery_key", "k49": "g_cubes", "k50": "g_bell_b", "k51": "g_confession_key", "k52": "g_cog", "k53": "g_sewer_key", "k54": "g_bell_e", "k55": "g_pet_clinic_key", "k56": "g_fuses_mt", "k57": "g_backdoor_key", "k58": "g_stage_key", "k59": "g_tower_key", "k60": "g_lenses", "k61": "g_rotary_dial", "w1": "g_box_cutter", "w2": "g_snub", "w3": "g_pool_net", "w4": "g_w500", "w5": "g_nailgun", "w6": "g_bat", "w7": "g_double_barrel", "w8": "g_double_action", "w9": "g_north_star", "w10": "g_flashlight", "w11": "g_blade", "w12": "g_crowbar", "w13": "g_model7", "w14": "g_six_shot", "w15": "g_1911", "w16": "g_tongs", "w17": "g_manhole_key", "w18": "g_sledgehammer", "w19": "g_crank", "w20": "g_carbine", "w21": "g_smg", "w22": "g_shovel", "w23": "g_laser", "w24": "g_pipe_bomb", "w25": "g_magnum", "w26": "g_scope", "w27": "g_mag_tube", "w28": "g_ext_mag", "w29": "g_weapon_kit", "w30": "g_wire_cutter", "w31": "g_switchblade", "w32": "g_omega", "pz3": "g_motel_gate", "pz10": "g_sheriff_open", "pz13": "g_union_open", "pz24": "g_sluice", "pz27": "g_cable_car", "pz28": "g_mt_exit", "pz29": "g_audio", "pz31": "g_red_door", "pz32": "g_bloodied_key", "mm17": "g_glass_shard", "q1": "g_gold_ring", "bs1": "g_tunnel_won", "bs2": "g_deputy_won", "bs3": "g_4b_won", "bs4": "g_hall_won", "bs6": "g_valve_won", "bs7": "g_sheriff_won", "bs8": "g_church_won", "bs9": "g_driver_won", "bs10": "g_tree_won", "pz20": "g_coffin_open", "en1": "g_ending1", "en3": "g_ending3"};
 
 // Old step key -> current step key, so reworded steps stay ticked. One hop only.
 const LEGACY_STEP_KEYS = {"k24~13399kw": "k24~1y1a94v", "k12~ka4dce": "k12~8k6cm6", "k21~unsgrx": "k21~ysvavq", "pz33~16qrdai": "pz33~1nd9ub9", "en2~67m1y9": "en2~1bztiwo", "en3~72b9me": "en3~w2xukw", "k11~6wdt4b": "k11~1gdbeo5", "mm2~2jgbuh": "mm2~1c9zbex", "k18~175o1dw": "k18~6fe976", "k18~1dq30tg": "k18~1b2tq9a", "pz10~nt8gur": "pz10~1q0qxi0", "pz10~1i5c69": "pz10~upnaxz", "pz10~1dzt8x0": "pz10~upnaxz", "w10~9ao7j9": "w10~f5ws2a", "w10~fieopt": "w10~1v75r71", "k23~jcb8f4": "k23~3imixi", "k35~1fbam6e": "k35~y3vwm5", "k36~eh5o1m": "k36~1atjodt", "k40~1qxnbx4": "k40~1bwnvgb", "k39~c3sokc": "k39~vt6fpm", "k43~1aqsutu": "k43~18aljbk", "k43~180ch01": "k43~1d28v84", "k42~2fq5dh": "k42~mqazgq", "k47~198dz2o": "k47~uxg29i", "w21~1grruwl": "w21~10c2w5y", "k49~kgqg54": "k49~1nylajt", "pz25~1oicfvc": "pz25~2bqxo9", "k54~1oicfvc": "k54~2bqxo9", "k53~1qc5ngn": "k53~1ivmvj6", "pz28~kxx4il": "pz28~1a9azu9", "pz30~64bsjw": "pz30~1grf5xc", "pz30~14noaa3": "pz30~6dyamp", "pz29~mbtoxi": "pz29~fwuqyt", "k58~1lb968y": "k58~j7lwnm", "k59~1lp1ewf": "k59~175byx6", "en3~16izy0m": "en3~w2xukw", "pz16~u690d0": "pz16~15kc6fi", "k27~4wuy2o": "k27~7bd7ky", "w9~y2xoc7": "w9~12b8jm8", "mm9~1m410fn": "mm9~1au0kax", "mm9~1aawmql": "mm9~1g2v0ms", "w29~fz6w8a": "w29~13zf4z", "mm14~fps03m": "mm14~dhh4wi", "mm11~jx10v0": "mm11~qih0so", "pz10~1n91265": "pz10~upnaxz", "k31~1yjhwuz": "k31~csbn7o", "k31~11cst7b": "k31~zcyo2u", "w13~o4ac5r": "w13~171vvif", "k48~13g9gp6": "k48~1g427kx"};

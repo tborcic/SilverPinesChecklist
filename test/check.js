@@ -137,5 +137,9 @@ for (const i of ["m10", "k56", "hb8", "sh16"]) lacks(i, ["g_mt_exit"]);
 for (const i of ["k31", "w13"]) lacks(i, ["g_crowbar"]);
 lacks("k48", ["g_coffin_open"]); lacks("m5", ["g_utility_key", "g_union_open"]);
 
+// New-game rewards stay locked until their ending is reached
+has(id("w31"), ["g_ending1"]); has(id("w32"), ["g_ending3"]);
+if (CARD_TO_GEAR.en1 !== "g_ending1" || CARD_TO_GEAR.en3 !== "g_ending3") fail("endings should give their gear");
+
 if (errors.length) { console.error("FAIL\n" + errors.join("\n")); process.exit(1); }
 console.log("OK " + ITEMS.length + " cards, " + GEAR_ITEMS.length + " gear, v" + APP_VERSION);
