@@ -148,5 +148,8 @@ for (const [puzzle, [gearId, cards]] of Object.entries({"pz2":["g_freezer",["k5"
 }
 has(id("pz16"), ["g_union_open", "g_level3_key"]);
 
+// Seen in game: the diner shed is too dark without a light
+for (const i of ["pz6", "k14"]) has(id(i), ["g_flashlight"]);
+
 if (errors.length) { console.error("FAIL\n" + errors.join("\n")); process.exit(1); }
 console.log("OK " + ITEMS.length + " cards, " + GEAR_ITEMS.length + " gear, v" + APP_VERSION);

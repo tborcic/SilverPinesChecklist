@@ -362,7 +362,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.10.0";
+const APP_VERSION = "0.10.1";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -667,8 +667,8 @@ const ITEMS = [
   },
   { id: "k14", type: "key", area: "Silver Pines Outskirts",
     title: "Gear Box",
-    requiresGear: ["g_w500", "g_shed_box"],
-    req: "Needs the shotgun. The lockbox code comes from the diner plaque and a journal.",
+    requiresGear: ["g_w500", "g_shed_box", "g_flashlight"],
+    req: "Needs the shotgun, and the Flashlight for the dark shed. The lockbox code comes from the diner plaque and a journal.",
     guide: BA,
     desc: "Repairs the boat in the Downtown boathouse.",
     steps: [
@@ -1621,8 +1621,8 @@ const ITEMS = [
   },
   { id: "pz6", type: "puzzle", area: "Silver Pines Outskirts",
     title: "Diner Shed Lockbox",
-    requiresGear: ["g_w500"],
-    req: "Needs the shotgun to get into the shed.",
+    requiresGear: ["g_w500", "g_flashlight"],
+    req: "Needs the shotgun to get into the shed, and the Flashlight: it is too dark inside without one (seen in game; no guide says so).",
     guide: BA,
     desc: "Holds the Gear Box.",
     steps: [
