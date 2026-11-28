@@ -141,5 +141,12 @@ lacks("k48", ["g_coffin_open"]); lacks("m5", ["g_utility_key", "g_union_open"]);
 has(id("w31"), ["g_ending1"]); has(id("w32"), ["g_ending3"]);
 if (CARD_TO_GEAR.en1 !== "g_ending1" || CARD_TO_GEAR.en3 !== "g_ending3") fail("endings should give their gear");
 
+// A reward behind a puzzle waits for the puzzle itself, not only for the way to it
+for (const [puzzle, [gearId, cards]] of Object.entries({"pz2":["g_freezer",["k5"]],"pz4":["g_locker_code",["w4","pz5"]],"pz5":["g_room3_safe",["q1"]],"pz6":["g_shed_box",["k14"]],"pz7":["g_backlot",["w6"]],"pz8":["g_ammo_cage",["w7"]],"pz9":["g_bird_cage",["mm6"]],"pz11":["g_paint_safe",["k25"]],"pz12":["g_cell_open",["bs2"]],"pz14":["g_super_box",["k38","w15"]],"pz15":["g_union_box",["k40"]],"pz16":["g_cat_cage",["mm8","q5"]],"pz18":["g_clock",["mm19"]],"pz19":["g_statues",["k44"]],"pz21":["g_cremation",["k49"]],"pz22":["g_cube_gate",["k50","bs8","a6"]],"pz23":["g_shack_crate",["w20"]],"pz26":["g_ship_hatch",["bs5","mm10","q4"]],"pz33":["g_spikes",["bs10"]]})) {
+  if (CARD_TO_GEAR[puzzle] !== gearId) fail(puzzle + ": should give " + gearId);
+  cards.forEach(c => has(id(c), [gearId]));
+}
+has(id("pz16"), ["g_union_open", "g_level3_key"]);
+
 if (errors.length) { console.error("FAIL\n" + errors.join("\n")); process.exit(1); }
 console.log("OK " + ITEMS.length + " cards, " + GEAR_ITEMS.length + " gear, v" + APP_VERSION);

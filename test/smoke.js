@@ -88,4 +88,23 @@ assert(unlockChips("bs1") > 100, "it stays open after a redraw");
 T.toggleUnlocks("bs1");
 assert(unlockChips("bs1") <= 8, "it folds again");
 
+// No card is listed above a card it needs from the same section
+T.applyImport({ app: "silver-pines-checklist" });
+const misplaced = () => vm.runInContext(`(() => {
+  const out = [];
+  for (const section of document.getElementById("app").innerHTML.split('class="section-title"').slice(1)) {
+    const shown = [...section.matchAll(/id="item-([a-z0-9]+)"/g)].map(m => m[1]);
+    shown.forEach((cardId, n) => (ITEM_BY_ID[cardId].requiresGear || []).forEach(g => {
+      if (shown.indexOf(GEAR_TO_CARD[g]) > n) out.push(cardId + " above " + GEAR_TO_CARD[g]);
+    }));
+  }
+  return out.join(", ");
+})()`, ctx);
+assert.strictEqual(misplaced(), "", "listed above a prerequisite");
+const sections = [...el("app").innerHTML.matchAll(/class="section-title">\s*<span>([^<]+)</g)].map(m => m[1]);
+assert.strictEqual(sections.indexOf("Ferry Office"), sections.indexOf("Crimson Bear Motel") + 1, "the ferry office follows the motel");
+// An old save that ticked a puzzle gets its new item without re-ticking
+T.applyImport({ app: "silver-pines-checklist", checked: ["pz4"] });
+assert(T.state().ownedGearSet.has("g_locker_code"), "old ticks carry over");
+
 console.log("OK smoke");
