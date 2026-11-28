@@ -363,7 +363,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.12.0";
+const APP_VERSION = "0.13.0";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -3103,7 +3103,9 @@ function toggleInventoryPanel() { invOpen = !invOpen; save(); renderInventory();
 function toggleItem(id) {
   const now = !checkedSet.has(id);
   markItemChecked(id, now);
+  const before = shownSections;
   save(); render();
+  if (now) showSection(id, before);
   if (now && hideCompleted) showUndoToast(id);
 }
 let toastTimer = null;
@@ -3123,8 +3125,11 @@ function toggleSubStep(subId, parentId) {
   if (subCheckedSet.has(subId)) subCheckedSet.delete(subId); else subCheckedSet.add(subId);
   const p = ITEM_BY_ID[parentId];
   // Unticking a single step deliberately leaves the card (and its item) ticked
-  if (p.steps.every((_, n) => subCheckedSet.has(stepKey(p, n)))) markItemChecked(parentId, true);
+  const finishes = !checkedSet.has(parentId) && p.steps.every((_, n) => subCheckedSet.has(stepKey(p, n)));
+  if (finishes) markItemChecked(parentId, true);
+  const before = shownSections;
   save(); render();
+  if (finishes) showSection(parentId, before);
 }
 function toggleStepsPanel(id) { if (openStepsSet.has(id)) openStepsSet.delete(id); else openStepsSet.add(id); save(); render(); }
 function toggleAllSteps(expand) { if (expand) ITEMS.forEach(i => openStepsSet.add(i.id)); else openStepsSet.clear(); save(); render(); }
@@ -3376,7 +3381,27 @@ function matches(item, f) {
   return true;
 }
 
+// Headings drawn last time, in page order, so a tick can bring its section into view
+let shownSections = [];
+function sectionId(name) { return "section-" + name.replace(/[^a-z0-9]+/gi, "-"); }
+// Ticking can add cards above (they become available), so go to the card's heading.
+// If that section has nothing left to show, go to the one that followed it.
+function showSection(cardId, before) {
+  const item = ITEM_BY_ID[cardId];
+  const own = ui.group === "type" ? item.type : item.area;
+  const at = before.indexOf(own);
+  const near = at < 0 ? [own] : [own, ...before.slice(at + 1), ...before.slice(0, at).reverse()];
+  const name = near.find(n => shownSections.includes(n));
+  const heading = name && document.getElementById(sectionId(name));
+  if (!heading) return;
+  const header = document.querySelector && document.querySelector("header");
+  const covered = header && getComputedStyle(header).position === "sticky" ? header.offsetHeight : 0;
+  heading.style.scrollMarginTop = (covered + 8) + "px";
+  heading.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
 function renderChecklist(f) {
+  shownSections = [];
   const filtered = ITEMS.filter(i => i.id === forceShowId || matches(i, f));
   if (!filtered.length) {
     const hint = f.status === "history" ? "Nothing completed yet that matches." :
@@ -3399,13 +3424,15 @@ function renderChecklist(f) {
   const keyOf = i => byType ? i.type : i.area;
   const groups = {};
   for (const item of filtered) (groups[keyOf(item)] = groups[keyOf(item)] || []).push(item);
-  const keys = byType ? Object.keys(TYPES).filter(k => groups[k]) : areaOrder(Object.keys(groups));
+  // The order comes from all cards, so ticking some off never moves a section
+  const keys = (byType ? Object.keys(TYPES) : areaOrder([...new Set(ITEMS.map(i => i.area))])).filter(k => groups[k]);
+  shownSections = keys;
   return keys.map(key => {
     const all = ITEMS.filter(i => keyOf(i) === key);
     const done = all.filter(isDone).length;
     const pct = Math.round((done / all.length) * 100);
     return `
-      <div class="section-title">
+      <div class="section-title" id="${sectionId(key)}">
         <span>${byType ? TYPES[key].title : escHtml(key)}</span>
         <span class="section-count">${done} / ${all.length} collected · ${pct}%</span>
       </div>

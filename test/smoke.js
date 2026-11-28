@@ -107,7 +107,7 @@ const misplaced = () => vm.runInContext(`(() => {
   return out.join(", ");
 })()`, ctx);
 assert.strictEqual(misplaced(), "", "listed above a prerequisite");
-const sections = [...el("app").innerHTML.matchAll(/class="section-title">\s*<span>([^<]+)</g)].map(m => m[1]);
+const sections = [...el("app").innerHTML.matchAll(/class="section-title"[^>]*>\s*<span>([^<]+)</g)].map(m => m[1]);
 assert.strictEqual(sections.indexOf("Ferry Office"), sections.indexOf("Crimson Bear Motel") + 1, "the ferry office follows the motel");
 // An old save that ticked a puzzle gets its new item without re-ticking
 T.applyImport({ app: "silver-pines-checklist", checked: ["pz4"], ui: { ownedOnly: false } });
@@ -132,5 +132,41 @@ assert.strictEqual(shownIds()[0], "cf1", "ticking again moves a card to the top"
 T.applyImport({ app: "silver-pines-checklist" });
 assert(el("app").innerHTML.includes("Nothing completed yet"), "empty history says so");
 el("status-filter").value = "all"; render();
+
+// Ticking a card brings its section's heading to the top of the screen
+const scrolled = [];
+const ITEM = id => vm.runInContext("ITEM_BY_ID", ctx)[id];
+const slug = name => vm.runInContext("sectionId", ctx)(name);
+const watch = name => { el(slug(name)).scrollIntoView = o => scrolled.push([name, o.block]); };
+const areas = [...new Set(vm.runInContext("ITEMS", ctx).map(i => i.area))];
+areas.forEach(watch);
+T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
+T.toggleItem("pz1");
+assert.deepStrictEqual(scrolled, [[ITEM("pz1").area, "start"]], "ticking shows the card's section: " + JSON.stringify(scrolled));
+assert(el("app").innerHTML.includes('id="' + slug(ITEM("pz1").area) + '"'), "the heading carries the id");
+scrolled.length = 0; T.toggleItem("pz1");
+assert.strictEqual(scrolled.length, 0, "unticking leaves the page where it is");
+
+// Ticking every step counts as ticking the card
+const stepIds = vm.runInContext('ITEM_BY_ID.pz2.steps.map((_, n) => stepKey(ITEM_BY_ID.pz2, n))', ctx);
+stepIds.forEach(k => vm.runInContext("toggleSubStep", ctx)(k, "pz2"));
+assert.deepStrictEqual(scrolled, [[ITEM("pz2").area, "start"]], "the last step shows the section once: " + JSON.stringify(scrolled));
+
+// Ticking cards never moves a section up or down the page
+T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
+const headings = () => [...el("app").innerHTML.matchAll(/class="section-title"[^>]*>\s*<span>([^<]+)</g)].map(m => m[1]);
+const was = headings();
+assert(was.length > 10, "headings found: " + was.length);
+for (const cardId of ["k1", "k2", "k3"]) { T.toggleItem(cardId); assert.deepStrictEqual(headings(), was, "order changed after ticking " + cardId); }
+
+// When the last card of a section is ticked away, the section that followed it is shown
+T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
+const shown = () => [...el("app").innerHTML.matchAll(/class="section-title"[^>]*>\s*<span>([^<]+)</g)].map(m => m[1].replace(/&#39;/g, "'"));
+const [first, second] = shown();
+const inFirst = vm.runInContext("ITEMS", ctx).filter(i => i.area === first).map(i => i.id);
+inFirst.slice(0, -1).forEach(id => T.toggleItem(id));
+scrolled.length = 0; T.toggleItem(inFirst[inFirst.length - 1]);
+assert(!shown().includes(first), "the finished section is gone");
+assert.deepStrictEqual(scrolled, [[second, "start"]], "the next one is shown: " + JSON.stringify(scrolled));
 
 console.log("OK smoke");
