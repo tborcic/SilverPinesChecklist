@@ -355,4 +355,15 @@ assert(T.state().ownedGearSet.has("g_all_mementos"), "the All 25 box follows");
 T.applyImport({ app: "silver-pines-checklist", checked: ["mm2"] });
 assert.strictEqual(T.state().ownedGearSet.size, 1, "an older save gets its memento without re-ticking");
 
+// Each group of the items panel is in A to Z order, numbers read as numbers
+T.applyImport({ app: "silver-pines-checklist" });
+el("inv-search").value = ""; vm.runInContext("renderInventory()", ctx);
+const grids = el("inventory-grid-container").innerHTML.split('class="inv-group-title"').slice(1)
+  .map(g => [...g.matchAll(/class="inv-label">([^<]*)</g)].map(m => m[1].replace(/&quot;/g, '"').replace(/&amp;/g, "&")));
+assert(grids.length > 1 && grids.every(g => g.length), "groups found");
+for (const labels of grids) {
+  const sorted = [...labels].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  assert.deepStrictEqual(labels, sorted, "A to Z, but starts " + labels.slice(0, 3).join(" | "));
+}
+
 console.log("OK smoke");

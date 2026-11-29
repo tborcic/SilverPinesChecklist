@@ -402,7 +402,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.15.1";
+const APP_VERSION = "0.15.2";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -3401,9 +3401,12 @@ function renderInventory() {
   document.getElementById("owned-summary").textContent = `${ownedGearSet.size} / ${GEAR_ITEMS.length} on hand`;
   const query = document.getElementById("inv-search").value.trim().toLowerCase();
   const groups = {};
-  for (const g of GEAR_ITEMS) (groups[g.group] = groups[g.group] || []).push(g);
+  // A to Z inside each group; numbers compare as numbers
+  const byLabel = (a, b) => a.label.localeCompare(b.label, "en", { numeric: true });
+  for (const g of [...GEAR_ITEMS].sort(byLabel)) (groups[g.group] = groups[g.group] || []).push(g);
   let html = "";
-  for (const [name, all] of Object.entries(groups)) {
+  for (const name of new Set(GEAR_ITEMS.map(g => g.group))) {
+    const all = groups[name];
     const list = query ? all.filter(g => (g.label + " " + gearSourceText(g.id)).toLowerCase().includes(query)) : all;
     if (!list.length) continue;
     const open = Boolean(query) || openGroups.has(name);
