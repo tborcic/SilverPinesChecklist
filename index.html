@@ -190,6 +190,26 @@
     .code-row.done { opacity: 0.55; }
     .code-note { display: block; font-size: 0.75rem; color: var(--muted); }
     .code-value { font-weight: 700; margin-left: auto; text-align: right; }
+    .total-count { font-size: 0.85rem; font-weight: 700; color: var(--green); }
+    .main-controls input[type="search"] { flex-basis: 100%; }
+    .menu { position: relative; }
+    .menu summary { list-style: none; cursor: pointer; background: var(--surface); border: 1px solid var(--border); padding: 0.55rem 0.85rem; border-radius: 8px; font-size: 0.85rem; user-select: none; }
+    .menu summary::-webkit-details-marker { display: none; }
+    .menu-list { position: absolute; z-index: 150; top: calc(100% + 4px); right: 0; display: grid; gap: 0.35rem; min-width: 13rem; padding: 0.5rem; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+    .menu-list button { text-align: left; }
+    .filter-panel { margin-top: 0.7rem; max-height: 60vh; overflow-y: auto; }
+    .quick-bar { display: none; position: fixed; right: 0.75rem; bottom: 0.75rem; z-index: 120; gap: 0.5rem; }
+    .quick-bar button.btn-secondary { box-shadow: 0 4px 14px rgba(0,0,0,0.55); border-color: var(--accent); }
+    @media (max-width: 760px), (max-height: 600px) {
+      .quick-bar.show { display: flex; }
+      body .toast { bottom: 4.2rem; }
+      .filter-panel { max-height: none; }
+      .main-controls .filter-toggle { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+    }
+    body .toast { width: max-content; max-width: calc(100% - 1.5rem); }
+    .inv-search { width: 100%; margin-bottom: 0.5rem; }
+    button.inv-group-title { display: flex; justify-content: space-between; gap: 0.6rem; width: 100%; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 0.45rem 0; cursor: pointer; text-align: left; }
+    .inv-grid[hidden] { display: none; }
     .tag.ready { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
     .tag.missing { background: rgba(244, 63, 94, 0.15); color: #fda4af; }
     .tag.chain { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
@@ -299,23 +319,42 @@
 <header>
   <div class="container">
     <div class="top-bar">
-      <h1>Silver Pines <span class="badge">Checklist</span> <span class="version" id="app-version"></span></h1>
-      <div class="top-actions">
-        <button class="btn-secondary" id="codes-view" title="One short list of every code and combination" onclick="toggleCodesView()">Codes List</button>
-        <button class="btn-secondary" onclick="toggleInventoryPanel()">Toggle Collected Items</button>
-        <button class="btn-secondary" onclick="toggleAllSteps(true)">Expand All Steps</button>
-        <button class="btn-secondary" onclick="toggleAllSteps(false)">Collapse All Steps</button>
-        <button class="btn-secondary" onclick="exportProgress()">Export Progress</button>
-        <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Import Progress</button>
-        <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importProgress(this)" />
-        <button class="reset-btn" onclick="resetProgress()">Reset All Checkmarks</button>
-      </div>
+      <h1>Silver Pines <span class="badge">Checklist</span> <span class="version" id="app-version"></span> <span class="total-count" id="total-count"></span></h1>
     </div>
 
-    <div class="stats-grid" id="stats"></div>
-
-    <div class="controls">
+    <div class="controls main-controls">
       <input type="search" id="search" placeholder="Search item, location, step, or required item..." oninput="render()" />
+      <button class="btn-secondary" id="codes-view" title="One short list of every code and combination" onclick="toggleCodesView()">Codes List</button>
+      <button class="btn-secondary" title="Show or hide the keys and items you have" onclick="toggleInventoryPanel()">Items</button>
+      <button class="btn-secondary" id="filters-btn" aria-expanded="false" onclick="toggleFilters()">Filters</button>
+      <details class="menu" id="more-menu">
+        <summary>More ▾</summary>
+        <div class="menu-list" onclick="this.parentElement.open = false">
+          <button class="btn-secondary" onclick="toggleAllSteps(true)">Expand All Steps</button>
+          <button class="btn-secondary" onclick="toggleAllSteps(false)">Collapse All Steps</button>
+          <button class="btn-secondary" onclick="exportProgress()">Export Progress</button>
+          <button class="btn-secondary" onclick="document.getElementById('import-file').click()">Import Progress</button>
+          <button class="reset-btn" onclick="resetProgress()">Reset All Checkmarks</button>
+        </div>
+      </details>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="importProgress(this)" />
+      <label class="filter-toggle" title="Show only cards whose required items you have ticked (search looks at every card)">
+        <input type="checkbox" id="owned-only-filter" onchange="onOwnedOnlyChange()" />
+        <span>Items I Have On Me</span>
+      </label>
+      <label class="filter-toggle" title="Hide cards you've already marked as completed">
+        <input type="checkbox" id="hide-completed-filter" onchange="onHideCompletedChange()" />
+        <span>Hide Completed</span>
+      </label>
+      <label class="filter-toggle" title="Show codes, solutions and endings without clicking">
+        <input type="checkbox" id="show-spoilers" onchange="onSpoilersChange()" />
+        <span>Show Spoilers</span>
+      </label>
+    </div>
+
+    <div class="filter-panel" id="filter-panel" style="display:none">
+    <div class="stats-grid" id="stats"></div>
+    <div class="controls">
       <select id="type-filter" onchange="render()"></select>
       <select id="area-filter" onchange="render()"></select>
       <select id="status-filter" onchange="render()">
@@ -332,18 +371,7 @@
         <option value="area">Group: By area</option>
         <option value="type">Group: By category</option>
       </select>
-      <label class="filter-toggle" title="Show only cards whose required items you have ticked">
-        <input type="checkbox" id="owned-only-filter" onchange="onOwnedOnlyChange()" />
-        <span>Items I Have On Me</span>
-      </label>
-      <label class="filter-toggle" title="Hide cards you've already marked as completed">
-        <input type="checkbox" id="hide-completed-filter" onchange="onHideCompletedChange()" />
-        <span>Hide Completed</span>
-      </label>
-      <label class="filter-toggle" title="Show codes, solutions and endings without clicking">
-        <input type="checkbox" id="show-spoilers" onchange="onSpoilersChange()" />
-        <span>Show Spoilers</span>
-      </label>
+    </div>
     </div>
   </div>
 </header>
@@ -360,16 +388,21 @@
         <button type="button" class="btn-secondary" onclick="setAllGear(false)">Clear All</button>
       </div>
     </div>
+    <input type="search" id="inv-search" class="inv-search" placeholder="Search items..." aria-label="Search items" oninput="renderInventory()" />
     <div id="inventory-grid-container"></div>
   </section>
 </div>
 
 <main class="container" id="app"></main>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="quick-bar" class="quick-bar">
+  <button type="button" class="btn-secondary" onclick="quickSearch()">Search</button>
+  <button type="button" class="btn-secondary" id="quick-codes" onclick="toggleCodesView()">Codes</button>
+</div>
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.14.2";
+const APP_VERSION = "0.15.0";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -3149,6 +3182,25 @@ function setAllGear(checked) {
   syncCollections();
   save(); render();
 }
+let filtersOpen = false;
+function toggleFilters() { filtersOpen = !filtersOpen; renderFilterBar(); }
+function renderFilterBar() {
+  document.getElementById("filter-panel").style.display = filtersOpen ? "block" : "none";
+  const f = readFilters();
+  const active = [f.type, f.area, f.status].filter(v => v !== "all").length;
+  const button = document.getElementById("filters-btn");
+  button.textContent = active ? `Filters (${active})` : "Filters";
+  button.ariaExpanded = String(filtersOpen);
+}
+function quickSearch() {
+  window.scrollTo(0, 0);
+  document.getElementById("search").focus();
+}
+// The floating buttons appear once the ones at the top have scrolled away (phones and short screens)
+function onQuickScroll() {
+  document.getElementById("quick-bar").classList[window.scrollY > 300 ? "add" : "remove"]("show");
+}
+window.addEventListener("scroll", onQuickScroll, { passive: true });
 function toggleInventoryPanel() {
   if (codesView) codesPanel = !codesPanel;
   else { invOpen = !panelShown(); panelHidden = false; save(); }
@@ -3165,7 +3217,7 @@ function toggleItem(id) {
 let toastTimer = null;
 function showUndoToast(id) {
   const t = document.getElementById("toast");
-  t.innerHTML = `Marked <strong>${escHtml(ITEM_BY_ID[id].title)}</strong> complete (hidden). <button type="button" onclick="undoComplete('${id}')">Undo</button>`;
+  t.innerHTML = `<span>Marked <strong>${escHtml(ITEM_BY_ID[id].title)}</strong> complete (hidden).</span> <button type="button" onclick="undoComplete('${id}')">Undo</button>`;
   t.classList.add("show");
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove("show"), 6000);
@@ -3217,7 +3269,8 @@ function toggleCodesView() {
   forceShowId = null;
   codesPanel = false; // the items panel would push the list far down
   render();
-  if (codesView) scrollBelowHeader(document.getElementById("app"));
+  // from the floating button you are deep in the page, so go to the top of the list both ways
+  if (codesView || window.scrollY > 300) scrollBelowHeader(document.getElementById("app"));
 }
 function onGroupChange() { ui.group = document.getElementById("group-mode").value; save(); render(); }
 function onSortChange() { ui.sort = document.getElementById("sort-mode").value; save(); render(); }
@@ -3313,14 +3366,25 @@ function rich(text, id, counter) {
       `<a class="step-link" role="button" tabindex="0" onclick="event.preventDefault();event.stopPropagation();jumpTo('${to}')">${label}</a>`);
 }
 
+// Groups start closed; which ones you opened is remembered until reload
+const openGroups = new Set();
+function toggleInvGroup(name) {
+  if (!openGroups.delete(name)) openGroups.add(name);
+  renderInventory();
+}
 function renderInventory() {
   document.getElementById("inventory-panel").style.display = panelShown() ? "block" : "none";
   document.getElementById("owned-summary").textContent = `${ownedGearSet.size} / ${GEAR_ITEMS.length} on hand`;
+  const query = document.getElementById("inv-search").value.trim().toLowerCase();
   const groups = {};
   for (const g of GEAR_ITEMS) (groups[g.group] = groups[g.group] || []).push(g);
   let html = "";
-  for (const [name, list] of Object.entries(groups)) {
-    html += `<div class="inv-group-title">${name}</div><div class="inv-grid">`;
+  for (const [name, all] of Object.entries(groups)) {
+    const list = query ? all.filter(g => (g.label + " " + gearSourceText(g.id)).toLowerCase().includes(query)) : all;
+    if (!list.length) continue;
+    const open = Boolean(query) || openGroups.has(name);
+    const have = all.filter(g => ownedGearSet.has(g.id)).length;
+    html += `<button type="button" class="inv-group-title" aria-expanded="${open}" data-group="${escHtml(name)}" onclick="toggleInvGroup(this.dataset.group)">${open ? "▾" : "▸"} ${escHtml(name)}<span class="section-count">${have} / ${all.length}</span></button><div class="inv-grid"${open ? "" : " hidden"}>`;
     for (const g of list) {
       const own = ownedGearSet.has(g.id);
       const src = gearSourceText(g.id);
@@ -3333,12 +3397,14 @@ function renderInventory() {
     }
     html += `</div>`;
   }
-  document.getElementById("inventory-grid-container").innerHTML = html;
+  document.getElementById("inventory-grid-container").innerHTML = html || `<div class="empty-state">No items match.</div>`;
 }
 
 function updateStats() {
   const card = (label, value) => `<div class="stat-card"><div class="stat-label">${label}</div><div class="stat-value">${value}</div></div>`;
-  let html = card("All Cards", `${ITEMS.filter(isDone).length} / ${ITEMS.length}`);
+  const total = `${ITEMS.filter(isDone).length} / ${ITEMS.length}`;
+  document.getElementById("total-count").textContent = total;
+  let html = card("All Cards", total);
   for (const [type, t] of Object.entries(TYPES)) {
     const all = ITEMS.filter(i => i.type === type);
     if (all.length) html += card(t.title, `${all.filter(isDone).length} / ${all.length}`);
@@ -3362,7 +3428,8 @@ function unlockRow(id, list) {
   return `<div class="req-row"><span class="req-label">Unlocks</span>${button}${shown.map(itemLink).join("")}</div>`;
 }
 
-function renderCard(item, query) {
+function renderCard(item, query, heading) {
+  // heading: what the section above already says ("area" or "type")
   const done = isDone(item);
   const open = query ? !closedInSearch.has(item.id) : openStepsSet.has(item.id);
   const missing = missingCount(item);
@@ -3407,9 +3474,9 @@ function renderCard(item, query) {
       <div class="item-body">
         <div class="item-header">
           <span class="item-title" role="button" tabindex="0" title="Show or hide steps" onclick="toggleStepsPanel('${item.id}')">${escHtml(item.title)}</span>
-          <span class="tag ${item.type}">${TYPES[item.type].tag}</span>
-          <span class="tag day">${escHtml(item.area)}</span>
-          ${missing === 0 ? `<span class="tag ready">Ready</span>` : `<span class="tag missing">Missing ${missing}</span>`}
+          ${heading === "type" ? "" : `<span class="tag ${item.type}">${TYPES[item.type].tag}</span>`}
+          ${heading === "area" ? "" : `<span class="tag day">${escHtml(item.area)}</span>`}
+          ${missing === 0 ? (ui.ownedOnly && !query ? "" : `<span class="tag ready">Ready</span>`) : `<span class="tag missing">Missing ${missing}</span>`}
           ${item.missable ? `<span class="tag missing">⚠ Missable</span>` : ""}
           ${hasNote ? `<span class="tag note">📝 Note</span>` : ""}
         </div>
@@ -3443,7 +3510,7 @@ function matches(item, f) {
   if (f.type !== "all" && item.type !== f.type) return false;
   if (f.area !== "all" && item.area !== f.area) return false;
   if (f.status === "history") { if (!isDone(item)) return false; } // every completed card, whatever the two switches say
-  else if (f.ownedOnly && missingCount(item) > 0) return false;
+  else if (f.ownedOnly && !f.query && missingCount(item) > 0) return false; // search looks at every card
   if (f.status === "checked" && !isDone(item)) return false;
   if (f.status === "unchecked" && isDone(item)) return false;
   if (hideCompleted && isDone(item) && f.status !== "checked" && f.status !== "history") return false;
@@ -3502,7 +3569,7 @@ function renderChecklist(f) {
   const filtered = ITEMS.filter(i => i.id === forceShowId || matches(i, f));
   if (!filtered.length) {
     const hint = f.status === "history" ? "Nothing completed yet that matches." :
-      "No matching cards found." + (f.ownedOnly ? " (Untick “Items I Have On Me” to include cards you can’t do yet.)" : "") +
+      "No matching cards found." + (f.ownedOnly && !f.query ? " (Untick “Items I Have On Me” to include cards you can’t do yet.)" : "") +
       (hideCompleted ? " (Completed cards are hidden — untick “Hide Completed” to see them.)" : "");
     return `<div class="empty-state">${hint}</div>`;
   }
@@ -3534,7 +3601,7 @@ function renderChecklist(f) {
         <span class="section-count">${done} / ${all.length} collected · ${pct}%</span>
       </div>
       <div class="region-progress"><div style="width:${pct}%"></div></div>
-      <div class="checklist">${sortItems(groups[key]).map(i => renderCard(i, f.query)).join("")}</div>`;
+      <div class="checklist">${sortItems(groups[key]).map(i => renderCard(i, f.query, byType ? "type" : "area")).join("")}</div>`;
   }).join("");
 }
 
@@ -3552,9 +3619,17 @@ function render() {
   document.getElementById("sort-mode").value = ui.sort;
   document.getElementById("group-mode").value = ui.group;
   document.getElementById("codes-view").textContent = codesView ? "Back to Cards" : "Codes List";
+  document.getElementById("quick-codes").textContent = codesView ? "Cards" : "Codes";
+  renderFilterBar();
   document.getElementById("app").innerHTML = (codesView ? renderCodes : renderChecklist)(readFilters());
   if (window.scrollY !== y) window.scrollTo(0, y); // keep your place after clicks
 }
+
+// A tap anywhere else closes the More menu
+document.addEventListener("click", e => {
+  const menu = document.getElementById("more-menu");
+  if (menu.open && !menu.contains(e.target)) menu.open = false;
+});
 
 // Keyboard support: Enter/Space activates anything marked role="button"
 document.addEventListener("keydown", e => {

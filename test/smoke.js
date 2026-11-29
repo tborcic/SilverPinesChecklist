@@ -273,4 +273,78 @@ vm.runInContext('jumpTo("pz2")', ctx);
 assert(!codesShown() && el("app").innerHTML.includes('id="item-pz2"'), "opening a card leaves the list");
 codesOn(false);
 
+// ---- header: only the everyday controls are always on screen
+const head = html.slice(html.indexOf("<header>"), html.indexOf("</header>"));
+const panelAt = head.indexOf('id="filter-panel"'), menuAt = head.indexOf('class="menu-list"');
+assert(panelAt > 0 && menuAt > 0, "a filter panel and a menu exist");
+for (const part of ['id="search"', 'id="codes-view"', 'id="owned-only-filter"', 'id="hide-completed-filter"', 'id="show-spoilers"', "toggleInventoryPanel()"])
+  assert(head.indexOf(part) > 0 && head.indexOf(part) < panelAt, part + " stays visible");
+for (const part of ['id="stats"', 'id="type-filter"', 'id="area-filter"', 'id="status-filter"', 'id="sort-mode"', 'id="group-mode"'])
+  assert(head.indexOf(part) > panelAt, part + " is behind Filters");
+for (const part of ["toggleAllSteps(true)", "toggleAllSteps(false)", "exportProgress()", "import-file", "resetProgress()"])
+  assert(head.indexOf(part) > menuAt && head.indexOf(part) < panelAt, part + " is in the menu");
+const call = code => vm.runInContext(code, ctx);
+T.applyImport({ app: "silver-pines-checklist" });
+assert.strictEqual(el("filter-panel").style.display, "none", "filters start closed");
+call("toggleFilters()");
+assert.strictEqual(el("filter-panel").style.display, "block");
+call("toggleFilters()");
+assert.strictEqual(el("filters-btn").textContent, "Filters");
+el("area-filter").value = "Sewers"; el("status-filter").value = "unchecked"; render();
+assert.strictEqual(el("filters-btn").textContent, "Filters (2)", "a closed panel still says it is filtering");
+el("area-filter").value = "all"; el("status-filter").value = "all"; render();
+assert(el("total-count").textContent.startsWith("0 / "), "the total stays visible: " + el("total-count").textContent);
+
+// ---- the pop-up is one sentence with Undo beside it
+T.toggleItem("k1");
+assert(el("toast").innerHTML.startsWith("<span>Marked "), "the sentence is one piece");
+T.toggleItem("k1");
+
+// ---- search finds cards you cannot do yet, and marks them
+const card = id => el("app").innerHTML.split('id="item-' + id + '"')[1];
+el("search").value = "cinema"; render();
+const found = [...el("app").innerHTML.matchAll(/id="item-([a-z0-9]+)"/g)].map(m => m[1]);
+assert(found.includes("k17"), "search includes unavailable cards: " + found);
+assert(card("k17").split('class="item-desc"')[0].includes("Missing "), "and says what is missing");
+el("search").value = ""; render();
+assert(!el("app").innerHTML.includes('id="item-k17"'), "without a search they stay hidden");
+
+// ---- floating Search and Codes after scrolling
+const quick = [];
+el("quick-bar").classList = { add: c => quick.push("+" + c), remove: c => quick.push("-" + c) };
+ctx.window.scrollY = 900; call("onQuickScroll()");
+ctx.window.scrollY = 0; call("onQuickScroll()");
+assert.deepStrictEqual(quick, ["+show", "-show"], "shown only once you have scrolled");
+call("toggleCodesView()");
+assert.strictEqual(el("quick-codes").textContent, "Cards");
+call("toggleCodesView()");
+assert.strictEqual(el("quick-codes").textContent, "Codes");
+
+// ---- items panel: closed groups with counts, and a search
+const inv = () => el("inventory-grid-container").innerHTML;
+const openGrids = () => (inv().match(/class="inv-grid"(?! hidden)/g) || []).length;
+const groupCount = (inv().match(/class="inv-group-title"/g) || []).length;
+assert(groupCount > 1 && openGrids() === 0, "groups start closed: " + openGrids() + " of " + groupCount);
+assert(/class="inv-group-title"[^>]*>[^<]+<span[^>]*>0 \/ \d+/.test(inv()), "each group shows its count");
+call('toggleInvGroup("Collections")');
+assert.strictEqual(openGrids(), 1, "a group opens");
+call('toggleInvGroup("Collections")');
+el("inv-search").value = "diner key"; call("renderInventory()");
+assert(openGrids() === 1 && inv().includes("Diner Key") && !inv().includes("All 25 mementos"), "search narrows and opens");
+el("inv-search").value = "zzzz"; call("renderInventory()");
+assert(inv().includes("No items match"));
+el("inv-search").value = ""; call("renderInventory()");
+
+// ---- no tags that only repeat the heading or the filter
+const tags = id => card(id).split('class="item-desc"')[0];
+T.applyImport({ app: "silver-pines-checklist" });
+assert(!tags("k1").includes('class="tag day"') && tags("k1").includes('class="tag key"'), "no area tag under its area heading");
+assert(!tags("k1").includes("Ready"), "no Ready tag when only ready cards are listed");
+setOwned(false);
+assert(tags("k1").includes("Ready"), "Ready is shown when unready cards are listed too");
+setOwned(true);
+el("group-mode").value = "type"; call("onGroupChange()");
+assert(tags("k1").includes('class="tag day"') && !tags("k1").includes('class="tag key"'), "grouped by category: area tag instead");
+el("group-mode").value = "area"; call("onGroupChange()");
+
 console.log("OK smoke");
