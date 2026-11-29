@@ -402,7 +402,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.15.0";
+const APP_VERSION = "0.15.1";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -438,7 +438,6 @@ const GEAR_ITEMS = [
   { id: "g_ending1", group: "Progress", label: "Game finished: Ending 1" },
   { id: "g_ending3", group: "Progress", label: "Game finished: Ending 3" },
   { id: "g_gold_ring", group: "Keys and key items", label: "Ring Box opened" },
-  { id: "g_all_mementos", group: "Collections", label: "All 25 mementos", how: "Ticks itself when every one of those cards is ticked." },
   { id: "g_motel_gate", group: "Progress", label: "Motel Gate Opened" },
   { id: "g_sheriff_open", group: "Progress", label: "Sheriff's Office Opened" },
   { id: "g_union_open", group: "Progress", label: "Union Apartments Opened" },
@@ -541,7 +540,32 @@ const GEAR_ITEMS = [
   { id: "g_wire_cutter", group: "Weapons and tools", label: "Wire Cutter" },
   { id: "g_switchblade", group: "Weapons and tools", label: "Switchblade" },
   { id: "g_omega", group: "Weapons and tools", label: "Omega Rifle" },
-  { id: "g_glass_shard", group: "Mementos", label: "Sea Polished Glass Shard" }
+  { id: "g_mm1", group: "Mementos", label: "Empty Matchstick Box" },
+  { id: "g_mm2", group: "Mementos", label: "Chipped Ceramic Bear" },
+  { id: "g_mm3", group: "Mementos", label: "Corroded Iron Ball" },
+  { id: "g_mm4", group: "Mementos", label: "Switchblade Cufflink" },
+  { id: "g_mm5", group: "Mementos", label: "Repaired Polaroid" },
+  { id: "g_mm6", group: "Mementos", label: "Smooth Stone with a Hole" },
+  { id: "g_mm7", group: "Mementos", label: "Mended Tooth" },
+  { id: "g_mm8", group: "Mementos", label: "Cat Collar" },
+  { id: "g_mm9", group: "Mementos", label: "Faceless Coin" },
+  { id: "g_mm10", group: "Mementos", label: "Worn Silver Buckle" },
+  { id: "g_mm11", group: "Mementos", label: "Rusted Spur" },
+  { id: "g_mm12", group: "Mementos", label: "Badge 0013 (memento)" },
+  { id: "g_mm13", group: "Mementos", label: "Snake Earring" },
+  { id: "g_mm14", group: "Mementos", label: "Hula Figurine" },
+  { id: "g_mm15", group: "Mementos", label: "Driftwood Stake" },
+  { id: "g_mm16", group: "Mementos", label: "V Guitar Pick" },
+  { id: "g_glass_shard", group: "Mementos", label: "Sea Polished Glass Shard" },
+  { id: "g_mm18", group: "Mementos", label: "30 Days Sober Chip" },
+  { id: "g_mm19", group: "Mementos", label: "Cracked Wrist Watch" },
+  { id: "g_mm20", group: "Mementos", label: "Old or Bloody Corsage" },
+  { id: "g_mm21", group: "Mementos", label: "Dice Pair" },
+  { id: "g_mm22", group: "Mementos", label: "Damaged Compass" },
+  { id: "g_mm23", group: "Mementos", label: "Red Driving Glove" },
+  { id: "g_mm24", group: "Mementos", label: "8 Ball Gear Shift" },
+  { id: "g_mm25", group: "Mementos", label: "Polaroid Negative" },
+  { id: "g_all_mementos", group: "Mementos", label: "All 25 mementos", how: "Ticks itself when every one of those cards is ticked." },
 ];
 
 const GS = "https://www.gamespew.com/2026/10/silver-pines-walkthrough/";
@@ -2967,7 +2991,7 @@ const ITEMS = [
 ];
 
 // Ticking a card ticks its gear, and the reverse
-const CARD_TO_GEAR = {"k1": "g_diner_key", "k2": "g_car_key", "k3": "g_ring_box", "k4": "g_underpass_key", "k5": "g_checkin_key", "k6": "g_fuse_40a", "k7": "g_poolside_key", "k8": "g_grizzly_card", "k9": "g_cleaning", "k10": "g_door_knob", "k11": "g_ferry_key", "k12": "g_motel_room_key", "k13": "g_motel_car_key", "k14": "g_gear_box", "k15": "g_fuse_20a", "k16": "g_quiet_hour_key", "k17": "g_projector_key", "k18": "g_bird_statuettes", "k19": "g_broken_plaque", "k20": "g_bridge_key", "k21": "g_bowling_key", "k22": "g_gate_key", "k23": "g_bathroom_key", "k24": "g_basement_key", "k25": "g_lockup_key", "k26": "g_north_key", "k27": "g_armory_key", "k28": "g_locker_key", "k29": "g_metal_handle", "k30": "g_weapon_case_key", "k31": "g_utility_case", "k32": "g_badge", "k33": "g_license_plate", "k34": "g_bell_a", "k35": "g_utility_key", "k36": "g_laundry_tokens", "k37": "g_level3_key", "k38": "g_floor4_button", "k39": "g_4b_key", "k40": "g_gasoline", "k41": "g_bell_d", "k42": "g_th_office_key", "k43": "g_masks", "k44": "g_bell_f", "k45": "g_flower_key", "k46": "g_family_key", "k47": "g_attic_key", "k48": "g_cemetery_key", "k49": "g_cubes", "k50": "g_bell_b", "k51": "g_confession_key", "k52": "g_cog", "k53": "g_sewer_key", "k54": "g_bell_e", "k55": "g_pet_clinic_key", "k56": "g_fuses_mt", "k57": "g_backdoor_key", "k58": "g_stage_key", "k59": "g_tower_key", "k60": "g_lenses", "k61": "g_rotary_dial", "w1": "g_box_cutter", "w2": "g_snub", "w3": "g_pool_net", "w4": "g_w500", "w5": "g_nailgun", "w6": "g_bat", "w7": "g_double_barrel", "w8": "g_double_action", "w9": "g_north_star", "w10": "g_flashlight", "w11": "g_blade", "w12": "g_crowbar", "w13": "g_model7", "w14": "g_six_shot", "w15": "g_1911", "w16": "g_tongs", "w17": "g_manhole_key", "w18": "g_sledgehammer", "w19": "g_crank", "w20": "g_carbine", "w21": "g_smg", "w22": "g_shovel", "w23": "g_laser", "w24": "g_pipe_bomb", "w25": "g_magnum", "w26": "g_scope", "w27": "g_mag_tube", "w28": "g_ext_mag", "w29": "g_weapon_kit", "w30": "g_wire_cutter", "w31": "g_switchblade", "w32": "g_omega", "pz3": "g_motel_gate", "pz10": "g_sheriff_open", "pz13": "g_union_open", "pz24": "g_sluice", "pz27": "g_cable_car", "pz28": "g_mt_exit", "pz29": "g_audio", "pz31": "g_red_door", "pz32": "g_bloodied_key", "mm17": "g_glass_shard", "q1": "g_gold_ring", "bs1": "g_tunnel_won", "bs2": "g_deputy_won", "bs3": "g_4b_won", "bs4": "g_hall_won", "bs6": "g_valve_won", "bs7": "g_sheriff_won", "bs8": "g_church_won", "bs9": "g_driver_won", "bs10": "g_tree_won", "pz20": "g_coffin_open", "en1": "g_ending1", "en3": "g_ending3", "pz2": "g_freezer", "pz4": "g_locker_code", "pz5": "g_room3_safe", "pz6": "g_shed_box", "pz7": "g_backlot", "pz8": "g_ammo_cage", "pz9": "g_bird_cage", "pz11": "g_paint_safe", "pz12": "g_cell_open", "pz14": "g_super_box", "pz15": "g_union_box", "pz16": "g_cat_cage", "pz18": "g_clock", "pz19": "g_statues", "pz21": "g_cremation", "pz22": "g_cube_gate", "pz23": "g_shack_crate", "pz26": "g_ship_hatch", "pz33": "g_spikes"};
+const CARD_TO_GEAR = {"mm1": "g_mm1", "mm2": "g_mm2", "mm3": "g_mm3", "mm4": "g_mm4", "mm5": "g_mm5", "mm6": "g_mm6", "mm7": "g_mm7", "mm8": "g_mm8", "mm9": "g_mm9", "mm10": "g_mm10", "mm11": "g_mm11", "mm12": "g_mm12", "mm13": "g_mm13", "mm14": "g_mm14", "mm15": "g_mm15", "mm16": "g_mm16", "mm18": "g_mm18", "mm19": "g_mm19", "mm20": "g_mm20", "mm21": "g_mm21", "mm22": "g_mm22", "mm23": "g_mm23", "mm24": "g_mm24", "mm25": "g_mm25", "k1": "g_diner_key", "k2": "g_car_key", "k3": "g_ring_box", "k4": "g_underpass_key", "k5": "g_checkin_key", "k6": "g_fuse_40a", "k7": "g_poolside_key", "k8": "g_grizzly_card", "k9": "g_cleaning", "k10": "g_door_knob", "k11": "g_ferry_key", "k12": "g_motel_room_key", "k13": "g_motel_car_key", "k14": "g_gear_box", "k15": "g_fuse_20a", "k16": "g_quiet_hour_key", "k17": "g_projector_key", "k18": "g_bird_statuettes", "k19": "g_broken_plaque", "k20": "g_bridge_key", "k21": "g_bowling_key", "k22": "g_gate_key", "k23": "g_bathroom_key", "k24": "g_basement_key", "k25": "g_lockup_key", "k26": "g_north_key", "k27": "g_armory_key", "k28": "g_locker_key", "k29": "g_metal_handle", "k30": "g_weapon_case_key", "k31": "g_utility_case", "k32": "g_badge", "k33": "g_license_plate", "k34": "g_bell_a", "k35": "g_utility_key", "k36": "g_laundry_tokens", "k37": "g_level3_key", "k38": "g_floor4_button", "k39": "g_4b_key", "k40": "g_gasoline", "k41": "g_bell_d", "k42": "g_th_office_key", "k43": "g_masks", "k44": "g_bell_f", "k45": "g_flower_key", "k46": "g_family_key", "k47": "g_attic_key", "k48": "g_cemetery_key", "k49": "g_cubes", "k50": "g_bell_b", "k51": "g_confession_key", "k52": "g_cog", "k53": "g_sewer_key", "k54": "g_bell_e", "k55": "g_pet_clinic_key", "k56": "g_fuses_mt", "k57": "g_backdoor_key", "k58": "g_stage_key", "k59": "g_tower_key", "k60": "g_lenses", "k61": "g_rotary_dial", "w1": "g_box_cutter", "w2": "g_snub", "w3": "g_pool_net", "w4": "g_w500", "w5": "g_nailgun", "w6": "g_bat", "w7": "g_double_barrel", "w8": "g_double_action", "w9": "g_north_star", "w10": "g_flashlight", "w11": "g_blade", "w12": "g_crowbar", "w13": "g_model7", "w14": "g_six_shot", "w15": "g_1911", "w16": "g_tongs", "w17": "g_manhole_key", "w18": "g_sledgehammer", "w19": "g_crank", "w20": "g_carbine", "w21": "g_smg", "w22": "g_shovel", "w23": "g_laser", "w24": "g_pipe_bomb", "w25": "g_magnum", "w26": "g_scope", "w27": "g_mag_tube", "w28": "g_ext_mag", "w29": "g_weapon_kit", "w30": "g_wire_cutter", "w31": "g_switchblade", "w32": "g_omega", "pz3": "g_motel_gate", "pz10": "g_sheriff_open", "pz13": "g_union_open", "pz24": "g_sluice", "pz27": "g_cable_car", "pz28": "g_mt_exit", "pz29": "g_audio", "pz31": "g_red_door", "pz32": "g_bloodied_key", "mm17": "g_glass_shard", "q1": "g_gold_ring", "bs1": "g_tunnel_won", "bs2": "g_deputy_won", "bs3": "g_4b_won", "bs4": "g_hall_won", "bs6": "g_valve_won", "bs7": "g_sheriff_won", "bs8": "g_church_won", "bs9": "g_driver_won", "bs10": "g_tree_won", "pz20": "g_coffin_open", "en1": "g_ending1", "en3": "g_ending3", "pz2": "g_freezer", "pz4": "g_locker_code", "pz5": "g_room3_safe", "pz6": "g_shed_box", "pz7": "g_backlot", "pz8": "g_ammo_cage", "pz9": "g_bird_cage", "pz11": "g_paint_safe", "pz12": "g_cell_open", "pz14": "g_super_box", "pz15": "g_union_box", "pz16": "g_cat_cage", "pz18": "g_clock", "pz19": "g_statues", "pz21": "g_cremation", "pz22": "g_cube_gate", "pz23": "g_shack_crate", "pz26": "g_ship_hatch", "pz33": "g_spikes"};
 
 // Old step key -> current step key, so reworded steps stay ticked. One hop only.
 // The compact codes list. Each code is written exactly as its card writes it (checked by test/check.js).

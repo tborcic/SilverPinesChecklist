@@ -68,7 +68,7 @@ assert(!T.state().ownedGearSet.has("g_all_mementos"), "unticking one memento unt
 T.toggleGear("g_all_mementos");
 assert(!T.state().ownedGearSet.has("g_all_mementos"), "the box cannot be ticked by hand");
 T.setAllGear(true);
-assert(!T.state().ownedGearSet.has("g_all_mementos"), "Check All does not fake a collection");
+assert(T.state().ownedGearSet.has("g_all_mementos"), "Check All ticks every memento, so the box follows");
 
 // A save that ticked a removed achievement card still loads, without it
 T.applyImport({ app: "silver-pines-checklist", checked: ["a1", "k1"] });
@@ -326,11 +326,11 @@ const openGrids = () => (inv().match(/class="inv-grid"(?! hidden)/g) || []).leng
 const groupCount = (inv().match(/class="inv-group-title"/g) || []).length;
 assert(groupCount > 1 && openGrids() === 0, "groups start closed: " + openGrids() + " of " + groupCount);
 assert(/class="inv-group-title"[^>]*>[^<]+<span[^>]*>0 \/ \d+/.test(inv()), "each group shows its count");
-call('toggleInvGroup("Collections")');
+call('toggleInvGroup("Mementos")');
 assert.strictEqual(openGrids(), 1, "a group opens");
-call('toggleInvGroup("Collections")');
+call('toggleInvGroup("Mementos")');
 el("inv-search").value = "diner key"; call("renderInventory()");
-assert(openGrids() === 1 && inv().includes("Diner Key") && !inv().includes("All 25 mementos"), "search narrows and opens");
+assert(openGrids() === 1 && inv().includes("Diner Key") && !inv().includes("Cat Collar"), "search narrows and opens");
 el("inv-search").value = "zzzz"; call("renderInventory()");
 assert(inv().includes("No items match"));
 el("inv-search").value = ""; call("renderInventory()");
@@ -346,5 +346,13 @@ setOwned(true);
 el("group-mode").value = "type"; call("onGroupChange()");
 assert(tags("k1").includes('class="tag day"') && !tags("k1").includes('class="tag key"'), "grouped by category: area tag instead");
 el("group-mode").value = "area"; call("onGroupChange()");
+
+// Ticking a memento in the items panel ticks its card, and all 25 tick the box
+T.applyImport({ app: "silver-pines-checklist" });
+vm.runInContext('ITEMS.filter(i => i.type === "memento").forEach(i => toggleGear(CARD_TO_GEAR[i.id]))', ctx);
+assert.strictEqual([...T.state().checkedSet].filter(i => /^mm/.test(i)).length, 25, "the cards follow");
+assert(T.state().ownedGearSet.has("g_all_mementos"), "the All 25 box follows");
+T.applyImport({ app: "silver-pines-checklist", checked: ["mm2"] });
+assert.strictEqual(T.state().ownedGearSet.size, 1, "an older save gets its memento without re-ticking");
 
 console.log("OK smoke");

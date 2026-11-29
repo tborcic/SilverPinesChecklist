@@ -170,5 +170,12 @@ for (const c of LIST) if (c.area && !ITEMS.some(i => i.area === c.area)) fail(c.
 if (!LIST.some(c => c.code === "1715" && c.area === "Sheriff's Office")) fail("the front door code belongs under the Sheriff's Office");
 for (const i of ["pz17", "pz18"]) if (!/Only Bonus Action/.test(id(i).req)) fail(i + ": say that only one guide gives the answer");
 
+// Ending 3 needs every memento, so each one is in the items panel beside the "All 25" box
+for (const it of ITEMS.filter(i => i.type === "memento")) {
+  const g = GEAR_ITEMS.find(x => x.id === CARD_TO_GEAR[it.id]);
+  if (!g || g.group !== "Mementos") fail(it.id + ": not in the Mementos group of the items panel");
+}
+if (GEAR_ITEMS.find(g => g.id === "g_all_mementos").group !== "Mementos") fail("the All 25 box belongs with the mementos");
+
 if (errors.length) { console.error("FAIL\n" + errors.join("\n")); process.exit(1); }
 console.log("OK " + ITEMS.length + " cards, " + GEAR_ITEMS.length + " gear, v" + APP_VERSION);
