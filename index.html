@@ -185,6 +185,11 @@
     .tag.memento, .tag.shard { background: rgba(168, 85, 247, 0.18); color: #e9d5ff; }
     .spoiler { background: #2b2247; border: 1px dashed #6b5aa8; color: #c4b5fd; border-radius: 5px; padding: 0 0.45rem; font-size: 0.8rem; cursor: pointer; }
     .spoiled { background: rgba(250, 204, 21, 0.12); color: #fde68a; border-radius: 4px; padding: 0 0.25rem; }
+    .codes-list { display: grid; gap: 0.3rem; }
+    .code-row { display: flex; flex-wrap: wrap; gap: 0.2rem 0.9rem; align-items: baseline; justify-content: space-between; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.4rem 0.7rem; font-size: 0.9rem; }
+    .code-row.done { opacity: 0.55; }
+    .code-note { display: block; font-size: 0.75rem; color: var(--muted); }
+    .code-value { font-weight: 700; margin-left: auto; text-align: right; }
     .tag.ready { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; }
     .tag.missing { background: rgba(244, 63, 94, 0.15); color: #fda4af; }
     .tag.chain { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
@@ -296,6 +301,7 @@
     <div class="top-bar">
       <h1>Silver Pines <span class="badge">Checklist</span> <span class="version" id="app-version"></span></h1>
       <div class="top-actions">
+        <button class="btn-secondary" id="codes-view" title="One short list of every code and combination" onclick="toggleCodesView()">Codes List</button>
         <button class="btn-secondary" onclick="toggleInventoryPanel()">Toggle Collected Items</button>
         <button class="btn-secondary" onclick="toggleAllSteps(true)">Expand All Steps</button>
         <button class="btn-secondary" onclick="toggleAllSteps(false)">Collapse All Steps</button>
@@ -363,7 +369,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.13.2";
+const APP_VERSION = "0.14.1";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -2931,6 +2937,43 @@ const ITEMS = [
 const CARD_TO_GEAR = {"k1": "g_diner_key", "k2": "g_car_key", "k3": "g_ring_box", "k4": "g_underpass_key", "k5": "g_checkin_key", "k6": "g_fuse_40a", "k7": "g_poolside_key", "k8": "g_grizzly_card", "k9": "g_cleaning", "k10": "g_door_knob", "k11": "g_ferry_key", "k12": "g_motel_room_key", "k13": "g_motel_car_key", "k14": "g_gear_box", "k15": "g_fuse_20a", "k16": "g_quiet_hour_key", "k17": "g_projector_key", "k18": "g_bird_statuettes", "k19": "g_broken_plaque", "k20": "g_bridge_key", "k21": "g_bowling_key", "k22": "g_gate_key", "k23": "g_bathroom_key", "k24": "g_basement_key", "k25": "g_lockup_key", "k26": "g_north_key", "k27": "g_armory_key", "k28": "g_locker_key", "k29": "g_metal_handle", "k30": "g_weapon_case_key", "k31": "g_utility_case", "k32": "g_badge", "k33": "g_license_plate", "k34": "g_bell_a", "k35": "g_utility_key", "k36": "g_laundry_tokens", "k37": "g_level3_key", "k38": "g_floor4_button", "k39": "g_4b_key", "k40": "g_gasoline", "k41": "g_bell_d", "k42": "g_th_office_key", "k43": "g_masks", "k44": "g_bell_f", "k45": "g_flower_key", "k46": "g_family_key", "k47": "g_attic_key", "k48": "g_cemetery_key", "k49": "g_cubes", "k50": "g_bell_b", "k51": "g_confession_key", "k52": "g_cog", "k53": "g_sewer_key", "k54": "g_bell_e", "k55": "g_pet_clinic_key", "k56": "g_fuses_mt", "k57": "g_backdoor_key", "k58": "g_stage_key", "k59": "g_tower_key", "k60": "g_lenses", "k61": "g_rotary_dial", "w1": "g_box_cutter", "w2": "g_snub", "w3": "g_pool_net", "w4": "g_w500", "w5": "g_nailgun", "w6": "g_bat", "w7": "g_double_barrel", "w8": "g_double_action", "w9": "g_north_star", "w10": "g_flashlight", "w11": "g_blade", "w12": "g_crowbar", "w13": "g_model7", "w14": "g_six_shot", "w15": "g_1911", "w16": "g_tongs", "w17": "g_manhole_key", "w18": "g_sledgehammer", "w19": "g_crank", "w20": "g_carbine", "w21": "g_smg", "w22": "g_shovel", "w23": "g_laser", "w24": "g_pipe_bomb", "w25": "g_magnum", "w26": "g_scope", "w27": "g_mag_tube", "w28": "g_ext_mag", "w29": "g_weapon_kit", "w30": "g_wire_cutter", "w31": "g_switchblade", "w32": "g_omega", "pz3": "g_motel_gate", "pz10": "g_sheriff_open", "pz13": "g_union_open", "pz24": "g_sluice", "pz27": "g_cable_car", "pz28": "g_mt_exit", "pz29": "g_audio", "pz31": "g_red_door", "pz32": "g_bloodied_key", "mm17": "g_glass_shard", "q1": "g_gold_ring", "bs1": "g_tunnel_won", "bs2": "g_deputy_won", "bs3": "g_4b_won", "bs4": "g_hall_won", "bs6": "g_valve_won", "bs7": "g_sheriff_won", "bs8": "g_church_won", "bs9": "g_driver_won", "bs10": "g_tree_won", "pz20": "g_coffin_open", "en1": "g_ending1", "en3": "g_ending3", "pz2": "g_freezer", "pz4": "g_locker_code", "pz5": "g_room3_safe", "pz6": "g_shed_box", "pz7": "g_backlot", "pz8": "g_ammo_cage", "pz9": "g_bird_cage", "pz11": "g_paint_safe", "pz12": "g_cell_open", "pz14": "g_super_box", "pz15": "g_union_box", "pz16": "g_cat_cage", "pz18": "g_clock", "pz19": "g_statues", "pz21": "g_cremation", "pz22": "g_cube_gate", "pz23": "g_shack_crate", "pz26": "g_ship_hatch", "pz33": "g_spikes"};
 
 // Old step key -> current step key, so reworded steps stay ticked. One hop only.
+// The compact codes list. Each code is written exactly as its card writes it (checked by test/check.js).
+const CODES = [
+  { card: "pz1", where: "Diner kitchen radio (frequency)", code: "89.0" },
+  { card: "pz2", where: "General store freezer keypad", code: "2311", note: "23 followed by the day of the month" },
+  { card: "pz4", where: "Payphone: Room 3 at the motel (number to dial)", code: "58883" },
+  { card: "pz4", where: "Weapon locker, motel gift shop", code: "6671" },
+  { card: "pz5", where: "Room 3 safe", code: "6671" },
+  { card: "pz6", where: "Diner shed lockbox", code: "1972" },
+  { card: "pz7", where: "Padlock, Ammo Zone back lot", code: "♠ ♥ ♣ ♦" },
+  { card: "pz8", where: "Ammo Zone cage", code: "2367" },
+  { card: "pz10", where: "Radio frequency: police car, then crashed truck", code: "86.6", note: "Mode buttons differ by guide: read the police car radio" },
+  { card: "pz10", where: "Sheriff's Office front door", code: "1715" },
+  { card: "pz11", where: "Painting safe dial", code: "15, 7, 3, 10", note: "Change direction each time" },
+  { card: "pz12", where: "Holding cell keypad", code: "3100" },
+  { card: "pz14", where: "Supervisor's lockbox", code: "1C, 3A, 2A, 3C" },
+  { card: "pz15", where: "Union basement lockbox", code: "1525" },
+  { card: "pz15", where: "Union stairwell keypad", code: "54399", note: "Bonus Action only; not needed through the utility room" },
+  { card: "pz16", where: "Pet Clinic cat cage", code: "3819" },
+  { card: "pz17", where: "Operations Office keypad locker", code: "1893", note: "Bonus Action only" },
+  { card: "pz18", where: "Roof clock (set the hands)", code: "10:07", note: "10:06 to 10:08 all work. Bonus Action only" },
+  { card: "pz19", where: "Faceless statues (masks)", code: "Weeping on the left, Malformed in the middle, Blissful on the right" },
+  { card: "pz20", where: "Funeral home coffin room", code: "752" },
+  { card: "pz22", where: "Church gate cubes, left to right", code: "Triangle, Cross, Cross, Triangle" },
+  { card: "pz23", where: "Fishing shack crate", code: "4514", note: "Bonus Action only" },
+  { card: "pz25", where: "Sewer pipe lockbox", code: "1467" },
+  { card: "pz26", where: "Ship control panel, press in order", code: "门 (door), 释放夹 (release clamp), 启用 (enable)" },
+  { card: "pz27", where: "Cable station bells, ring in order", code: "E G D C F A B" },
+  { card: "pz28", where: "Cable car top station keypad", code: "0441", note: "Only opens an ammo area" },
+  { card: "pz29", where: "Audio patch panel", code: "OUT 2 to IN 6, OUT 4 to IN 5, OUT 5 to IN 2" },
+  { card: "pz30", where: "Green office safe", code: "66666" },
+  { card: "k57", where: "Lockbox with the Backdoor Key", code: "0002" },
+  { card: "pz32", where: "Rotary payphone, wall symbols in order", code: "Omega, down triangle, triangle on a cross, circle with a line, down triangle with a bar" },
+  { card: "q8", where: "Payphone: Mr Jackman, to save", code: "77221" },
+  { card: "q8", where: "Payphone: emergency", code: "911" },
+  { card: "q8", where: "Payphone: billboard on Loomis Street", code: "5532484" },
+  { card: "q8", where: "Payphone: paranormal tip line", code: "55266624" }
+];
 const LEGACY_STEP_KEYS = {"k24~13399kw": "k24~1y1a94v", "k12~ka4dce": "k12~8k6cm6", "k21~unsgrx": "k21~ysvavq", "pz33~16qrdai": "pz33~1nd9ub9", "en2~67m1y9": "en2~1bztiwo", "en3~72b9me": "en3~w2xukw", "k11~6wdt4b": "k11~1gdbeo5", "mm2~2jgbuh": "mm2~1c9zbex", "k18~175o1dw": "k18~6fe976", "k18~1dq30tg": "k18~1b2tq9a", "pz10~nt8gur": "pz10~1q0qxi0", "pz10~1i5c69": "pz10~upnaxz", "pz10~1dzt8x0": "pz10~upnaxz", "w10~9ao7j9": "w10~f5ws2a", "w10~fieopt": "w10~1v75r71", "k23~jcb8f4": "k23~3imixi", "k35~1fbam6e": "k35~y3vwm5", "k36~eh5o1m": "k36~1atjodt", "k40~1qxnbx4": "k40~1bwnvgb", "k39~c3sokc": "k39~vt6fpm", "k43~1aqsutu": "k43~18aljbk", "k43~180ch01": "k43~1d28v84", "k42~2fq5dh": "k42~mqazgq", "k47~198dz2o": "k47~uxg29i", "w21~1grruwl": "w21~10c2w5y", "k49~kgqg54": "k49~1nylajt", "pz25~1oicfvc": "pz25~2bqxo9", "k54~1oicfvc": "k54~2bqxo9", "k53~1qc5ngn": "k53~1ivmvj6", "pz28~kxx4il": "pz28~1a9azu9", "pz30~64bsjw": "pz30~1grf5xc", "pz30~14noaa3": "pz30~6dyamp", "pz29~mbtoxi": "pz29~fwuqyt", "k58~1lb968y": "k58~j7lwnm", "k59~1lp1ewf": "k59~175byx6", "en3~16izy0m": "en3~w2xukw", "pz16~u690d0": "pz16~15kc6fi", "k27~4wuy2o": "k27~7bd7ky", "w9~y2xoc7": "w9~12b8jm8", "mm9~1m410fn": "mm9~1au0kax", "mm9~1aawmql": "mm9~1g2v0ms", "w29~fz6w8a": "w29~13zf4z", "mm14~fps03m": "mm14~dhh4wi", "mm11~jx10v0": "mm11~qih0so", "pz10~1n91265": "pz10~upnaxz", "k31~1yjhwuz": "k31~csbn7o", "k31~11cst7b": "k31~zcyo2u", "w13~o4ac5r": "w13~171vvif", "k48~13g9gp6": "k48~1g427kx"};
 
 // Short stable hash of a step's text, so a reordered step keeps its tick
@@ -3149,13 +3192,22 @@ function onSpoilersChange() {
 }
 function onOwnedOnlyChange() { ui.ownedOnly = document.getElementById("owned-only-filter").checked; forceShowId = null; save(); render(); }
 function onHideCompletedChange() { hideCompleted = document.getElementById("hide-completed-filter").checked; forceShowId = null; save(); render(); }
+let codesView = false;
+function toggleCodesView() {
+  codesView = !codesView;
+  forceShowId = null;
+  if (codesView) invOpen = false; // the items panel would push the list far down
+  save(); render();
+  if (codesView) scrollBelowHeader(document.getElementById("app"));
+}
 function onGroupChange() { ui.group = document.getElementById("group-mode").value; save(); render(); }
 function onSortChange() { ui.sort = document.getElementById("sort-mode").value; save(); render(); }
 
 function jumpTo(id) {
   if (!ITEM_BY_ID[id]) return;
   // Remember where we were so the browser Back button returns here
-  try { history.replaceState({ y: window.scrollY, force: forceShowId, sig: jumpFilterSig }, ""); } catch (e) {}
+  try { history.replaceState({ y: window.scrollY, force: forceShowId, sig: jumpFilterSig, codes: codesView }, ""); } catch (e) {}
+  codesView = false; // a card can only be shown among cards
   forceShowId = id;
   jumpFilterSig = JSON.stringify(readFilters());
   render();
@@ -3171,6 +3223,7 @@ window.addEventListener("popstate", e => {
   if (!st || st.y === undefined) return;
   forceShowId = st.force || null;
   jumpFilterSig = st.sig || null;
+  codesView = st.codes === true;
   render();
   window.scrollTo(0, st.y);
 });
@@ -3395,10 +3448,32 @@ function showSection(cardId, before) {
   const name = near.find(n => shownSections.includes(n));
   const heading = name && document.getElementById(sectionId(name));
   if (!heading) return;
+  scrollBelowHeader(heading);
+}
+function scrollBelowHeader(el) {
   const header = document.querySelector && document.querySelector("header");
   const covered = header && getComputedStyle(header).position === "sticky" ? header.offsetHeight : 0;
-  heading.style.scrollMarginTop = (covered + 8) + "px";
-  heading.scrollIntoView({ behavior: "smooth", block: "start" });
+  el.style.scrollMarginTop = (covered + 8) + "px";
+  el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+// Every code in one place. It follows search and area only: what you own or have done never hides a code.
+function renderCodes(f) {
+  shownSections = [];
+  const seen = {}; // codes are numbered per card so each reveals on its own
+  const rows = CODES.map(c => ({ ...c, item: ITEM_BY_ID[c.card], n: (seen[c.card] = (seen[c.card] ?? -1) + 1) }))
+    .filter(c => (f.area === "all" || c.item.area === f.area) &&
+      (!f.query || [c.where, c.note || "", c.item.title, c.item.area].join(" ").toLowerCase().includes(f.query)));
+  if (!rows.length) return `<div class="empty-state">No codes match.</div>`;
+  return areaOrder([...new Set(ITEMS.map(i => i.area))]).map(area => {
+    const here = rows.filter(c => c.item.area === area);
+    if (!here.length) return "";
+    return `<div class="section-title"><span>${escHtml(area)}</span></div><div class="codes-list">${here.map(c => `
+      <div class="code-row${isDone(c.item) ? " done" : ""}">
+        <div><a class="step-link" role="button" tabindex="0" onclick="jumpTo('${c.card}')">${escHtml(c.where)}</a>${isDone(c.item) ? " ✓" : ""}${c.note ? `<span class="code-note">${escHtml(c.note)}</span>` : ""}</div>
+        <div class="code-value">${rich("[[?" + c.code + "]]", "code-" + c.card, { n: c.n })}</div>
+      </div>`).join("")}</div>`;
+  }).join("");
 }
 
 function renderChecklist(f) {
@@ -3453,7 +3528,8 @@ function render() {
   document.getElementById("show-spoilers").checked = ui.spoilers;
   document.getElementById("sort-mode").value = ui.sort;
   document.getElementById("group-mode").value = ui.group;
-  document.getElementById("app").innerHTML = renderChecklist(readFilters());
+  document.getElementById("codes-view").textContent = codesView ? "Back to Cards" : "Codes List";
+  document.getElementById("app").innerHTML = (codesView ? renderCodes : renderChecklist)(readFilters());
   if (window.scrollY !== y) window.scrollTo(0, y); // keep your place after clicks
 }
 

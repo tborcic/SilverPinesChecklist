@@ -13,7 +13,7 @@ const block = id => {
 };
 const ctx = {};
 vm.createContext(ctx);
-vm.runInContext(block("data") + "\n;this.D = { APP_VERSION, GEAR_ITEMS, ITEMS, CARD_TO_GEAR, LEGACY_STEP_KEYS, hashText };", ctx);
+vm.runInContext(block("data") + "\n;this.D = { APP_VERSION, GEAR_ITEMS, ITEMS, CARD_TO_GEAR, LEGACY_STEP_KEYS, hashText, CODES: typeof CODES === 'undefined' ? [] : CODES };", ctx);
 new vm.Script(block("app")); // syntax only
 const { APP_VERSION, GEAR_ITEMS, ITEMS, CARD_TO_GEAR, LEGACY_STEP_KEYS, hashText } = ctx.D;
 
@@ -151,6 +151,18 @@ has(id("pz16"), ["g_union_open", "g_level3_key"]);
 
 // Seen in game: the diner shed is too dark without a light
 for (const i of ["pz6", "k14"]) has(id(i), ["g_flashlight"]);
+
+// The codes list only repeats what its card says, and misses no number a puzzle hides
+const LIST = ctx.D.CODES;
+const plain = i => id(i).steps.join(" ").replace(/\[\[\?/g, "").replace(/\]\]/g, "");
+if (LIST.length < 30) fail("codes list too short: " + LIST.length);
+for (const c of LIST) {
+  if (!ITEMS.some(i => i.id === c.card)) fail("code list: unknown card " + c.card);
+  else if (!plain(c.card).includes(c.code)) fail(c.card + ": code list differs from the card: " + c.code);
+  if ((c.where + " " + (c.note || "")).includes(c.code)) fail(c.card + ": code shown outside its spoiler");
+}
+for (const it of ITEMS.filter(i => i.type === "puzzle")) for (const step of it.steps)
+  for (const m of step.matchAll(/\[\[\?([^\]]+)\]\]/g)) if (/\d{3}/.test(m[1]) && !LIST.some(c => m[1].includes(c.code))) fail(it.id + ": not in the codes list: " + m[1]);
 
 if (errors.length) { console.error("FAIL\n" + errors.join("\n")); process.exit(1); }
 console.log("OK " + ITEMS.length + " cards, " + GEAR_ITEMS.length + " gear, v" + APP_VERSION);

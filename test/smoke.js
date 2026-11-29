@@ -193,4 +193,42 @@ const labels = [...el("app").innerHTML.matchAll(/class="toggle-steps-btn" onclic
 assert(labels.length > 0, "steps buttons found");
 assert(labels.every(l => l === "Steps" || l === "Hide Steps"), "no count on the button: " + labels[0]);
 
+// Codes List: one short list of every code, still hidden until asked for
+const CODES = vm.runInContext("typeof CODES === 'undefined' ? [] : CODES", ctx);
+const toggleCodes = () => vm.runInContext("toggleCodesView()", ctx);
+const codesShown = () => el("app").innerHTML.includes('class="code-row');
+const codesOn = on => { if (codesShown() !== on) toggleCodes(); };
+const rows = () => (el("app").innerHTML.match(/class="code-row/g) || []).length;
+T.applyImport({ app: "silver-pines-checklist" });
+// The button closes the items panel if it is open, and says how to get back
+if (el("inventory-panel").style.display === "none") vm.runInContext("toggleInventoryPanel()", ctx);
+codesOn(true);
+assert.strictEqual(el("inventory-panel").style.display, "none", "pressing it closes the items panel");
+assert.strictEqual(el("codes-view").textContent, "Back to Cards");
+codesOn(false);
+assert.strictEqual(el("codes-view").textContent, "Codes List");
+assert.strictEqual(el("inventory-panel").style.display, "none", "leaving does not reopen the panel");
+codesOn(true);
+assert.strictEqual(rows(), CODES.length, "every code has a row, whatever you own: " + rows());
+assert(!el("app").innerHTML.includes("6671") && !el("app").innerHTML.includes("55266624"), "codes start hidden");
+assert(!el("app").innerHTML.includes('id="item-'), "no cards in this view");
+T.reveal("code-pz4", 1);
+assert(el("app").innerHTML.includes("6671") && !el("app").innerHTML.includes("58883"), "one code at a time");
+el("show-spoilers").checked = true; T.onSpoilersChange();
+assert(el("app").innerHTML.includes("55266624") && !el("app").innerHTML.includes('class="spoiler"'), "Show Spoilers shows them all");
+el("show-spoilers").checked = false; T.onSpoilersChange();
+el("area-filter").value = "Sewers"; render();
+assert.strictEqual(rows(), CODES.filter(c => vm.runInContext("ITEM_BY_ID", ctx)[c.card].area === "Sewers").length, "the area filter works");
+el("area-filter").value = "all";
+el("search").value = "6671"; render();
+assert.strictEqual(rows(), 0, "search never confirms a code");
+el("search").value = "freezer"; render();
+assert.strictEqual(rows(), 1, "search finds by place");
+el("search").value = "";
+T.toggleItem("pz1"); render();
+assert(el("app").innerHTML.includes('class="code-row done'), "a done card's code is marked");
+vm.runInContext('jumpTo("pz2")', ctx);
+assert(!codesShown() && el("app").innerHTML.includes('id="item-pz2"'), "opening a card leaves the list");
+codesOn(false);
+
 console.log("OK smoke");
