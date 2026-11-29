@@ -371,13 +371,14 @@ T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
 el("inv-search").value = ""; render();
 const everything = () => el("app").innerHTML + el("inventory-grid-container").innerHTML;
 const jumps = html => [...html.matchAll(/<(\w+)[^<>]*?(?:jumpTo|openLink)\([^<>]*>/g)];
+const slugOf = id => vm.runInContext("cardSlug", ctx)(id);
 const checkLinks = (where, text) => {
   const found = jumps(text);
   assert(found.length > 0, where + ": links found");
   for (const m of found) {
     assert.strictEqual(m[1], "a", where + " is not a link: " + m[0]);
     const target = m[0].match(/openLink\(event, ?'([a-z0-9]+)'\)/);
-    assert(target && m[0].includes('href="#' + target[1] + '"'), where + " has no address: " + m[0]);
+    assert(target && m[0].includes('href="#' + slugOf(target[1]) + '"'), where + " has no address: " + m[0]);
   }
 };
 checkLinks("cards and items", everything());
@@ -420,5 +421,23 @@ two.api.toggleItem("k1");
 one.heard.storage({ key: "sp_checked" });
 one.api.toggleItem("k2");
 assert.deepStrictEqual(Array.from(one.api.buildExport().checked).sort(), ["k1", "k2"], "a tick made in the other tab is not lost");
+
+// ---- the address carries the card's full name, and a new tab keeps that card highlighted
+const nameOf = vm.runInContext("cardSlug", ctx);
+assert.strictEqual(nameOf("k4"), "underpass-key");
+assert.strictEqual(nameOf("k17"), "projector-room-key");
+const allSlugs = Array.from(vm.runInContext("ITEMS.map(i => cardSlug(i.id))", ctx));
+assert.strictEqual(new Set(allSlugs).size, allSlugs.length, "no two cards share an address");
+const opened = (hash, id) => (tab(hash, {}).get("app").innerHTML.match(new RegExp('class="item ([^"]*)" id="item-' + id + '"')) || [])[1];
+assert((opened("#projector-room-key", "k17") || "").includes("target"), "opened by name and highlighted");
+assert((opened("#k17", "k17") || "").includes("target"), "an older short link still works");
+const kept = tab("#projector-room-key", {});
+kept.api.toggleItem("k1");
+assert(/class="item [^"]*target[^"]*" id="item-k17"/.test(kept.get("app").innerHTML), "the highlight survives a redraw");
+assert(!/class="item [^"]*target/.test(tab("", {}).get("app").innerHTML), "nothing is highlighted on a normal visit");
+const pushed = [];
+ctx.history.pushState = (state, title, url) => pushed.push(url);
+vm.runInContext('jumpTo("k4")', ctx);
+assert.deepStrictEqual(pushed, ["#underpass-key"], "a jump on the page names the card too");
 
 console.log("OK smoke");

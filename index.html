@@ -308,6 +308,7 @@
     .toast button { background: var(--accent); color: #fff; border: 0; border-radius: 6px; padding: 0.3rem 0.7rem; font-weight: 700; cursor: pointer; }
     [role="button"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 
+    .item.target { box-shadow: 0 0 0 3px var(--gold); border-color: var(--gold); }
     .item.flash { animation: flash 1.6s ease-out; }
     @keyframes flash { 0% { box-shadow: 0 0 0 3px var(--gold); } 100% { box-shadow: 0 0 0 0 transparent; } }
 
@@ -404,7 +405,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.16.0";
+const APP_VERSION = "0.16.1";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -3310,7 +3311,12 @@ function toggleCodesView() {
 function onGroupChange() { ui.group = document.getElementById("group-mode").value; save(); render(); }
 function onSortChange() { ui.sort = document.getElementById("sort-mode").value; save(); render(); }
 
-// Links inside the page are real links ("#id"), so middle click or Ctrl+click opens a new tab.
+// A card's address is its full title: #underpass-key
+function cardSlug(id) {
+  return ITEM_BY_ID[id].title.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+}
+let targetId = null; // the card a new tab was opened for stays highlighted until you jump elsewhere
+// Links inside the page are real links, so middle click or Ctrl+click opens a new tab.
 // A plain click stays on this page.
 function openLink(e, id) {
   e.stopPropagation();
@@ -3320,13 +3326,15 @@ function openLink(e, id) {
 }
 // A tab opened from such a link starts at that card
 function openFromAddress() {
-  const id = typeof location === "undefined" ? "" : location.hash.slice(1);
-  if (!Object.hasOwn(ITEM_BY_ID, id)) return;
-  forceShowId = id;
+  const name = typeof location === "undefined" ? "" : location.hash.slice(1);
+  // short "#k4" links from the first version still work
+  const id = Object.hasOwn(ITEM_BY_ID, name) ? name : (ITEMS.find(i => cardSlug(i.id) === name) || {}).id;
+  if (!id) return;
+  forceShowId = targetId = id;
   jumpFilterSig = JSON.stringify(readFilters());
   render();
   const el = document.getElementById(`item-${id}`);
-  if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); }
+  if (el) el.scrollIntoView({ block: "center" });
 }
 function jumpTo(id) {
   if (!ITEM_BY_ID[id]) return;
@@ -3334,9 +3342,10 @@ function jumpTo(id) {
   try { history.replaceState({ y: window.scrollY, force: forceShowId, sig: jumpFilterSig, codes: codesView }, ""); } catch (e) {}
   codesView = false; // a card can only be shown among cards
   forceShowId = id;
+  targetId = null;
   jumpFilterSig = JSON.stringify(readFilters());
   render();
-  try { history.pushState({ jump: id }, ""); } catch (e) {}
+  try { history.pushState({ jump: id }, "", "#" + cardSlug(id)); } catch (e) {}
   const el = document.getElementById(`item-${id}`);
   if (el) {
     el.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -3404,7 +3413,7 @@ function importProgress(input) {
 // ==================== RENDERING ====================
 function itemLink(id) {
   const it = ITEM_BY_ID[id];
-  return `<a class="link-chip ${isDone(it) ? "done" : ""}" href="#${id}" onclick="openLink(event, '${id}')">${escHtml(it.title)}</a>`;
+  return `<a class="link-chip ${isDone(it) ? "done" : ""}" href="#${cardSlug(id)}" onclick="openLink(event, '${id}')">${escHtml(it.title)}</a>`;
 }
 // Escape a card's text, then turn markers into spoiler buttons and card links.
 // A hidden spoiler's text is not put into the page at all.
@@ -3416,7 +3425,7 @@ function rich(text, id, counter) {
         : `<button type="button" class="spoiler" onclick="event.preventDefault();event.stopPropagation();reveal('${id}',${n})">Show spoiler</button>`;
     })
     .replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (m, to, label) =>
-      `<a class="step-link" href="#${to}" onclick="openLink(event, '${to}')">${label}</a>`);
+      `<a class="step-link" href="#${cardSlug(to)}" onclick="openLink(event, '${to}')">${label}</a>`);
 }
 
 // Groups start closed; which ones you opened is remembered until reload
@@ -3448,7 +3457,7 @@ function renderInventory() {
       html += `
         <label class="inv-item ${own ? "owned" : ""}" title="${escHtml(src)}">
           <input type="checkbox" ${own ? "checked" : ""} ${isComputed(g.id) ? "disabled" : ""} onchange="toggleGear('${g.id}')" />
-          <span class="inv-text"><span class="inv-label">${escHtml(g.label)}</span><span class="inv-how">${escHtml(src)}</span>${card ? `<span class="inv-jump"><a href="#${card}" onclick="openLink(event, '${card}')">${escHtml(ITEM_BY_ID[card].title)}</a></span>` : ""}</span>
+          <span class="inv-text"><span class="inv-label">${escHtml(g.label)}</span><span class="inv-how">${escHtml(src)}</span>${card ? `<span class="inv-jump"><a href="#${cardSlug(card)}" onclick="openLink(event, '${card}')">${escHtml(ITEM_BY_ID[card].title)}</a></span>` : ""}</span>
         </label>`;
     }
     html += `</div>`;
@@ -3499,7 +3508,7 @@ function renderCard(item, query, heading) {
     const src = ids.map(id => GEAR_TO_CARD[id]).find(Boolean);
     const tip = ids.map(id => `${gearName(id)}: ${gearSourceText(id)}`).join(" | ");
     const link = !own && src;
-    const open = link ? `a class="gear-chip need clickable" href="#${src}" onclick="openLink(event, '${src}')"` : `span class="gear-chip ${own ? "have" : "need"}"`;
+    const open = link ? `a class="gear-chip need clickable" href="#${cardSlug(src)}" onclick="openLink(event, '${src}')"` : `span class="gear-chip ${own ? "have" : "need"}"`;
     return `<${open} title="${escHtml(tip)}">${own ? "✓" : "✗"} ${escHtml(reqLabel(r))}</${link ? "a" : "span"}>`;
   }).join("");
 
@@ -3526,7 +3535,7 @@ function renderCard(item, query, heading) {
 
   const hasNote = Boolean(notes[item.id]);
   return `
-    <div class="item ${done ? "checked" : ""}" id="item-${item.id}">
+    <div class="item ${done ? "checked" : ""}${item.id === targetId ? " target" : ""}" id="item-${item.id}">
       <input type="checkbox" class="main-check" ${done ? "checked" : ""} onchange="toggleItem('${item.id}')" />
       <div class="item-body">
         <div class="item-header">
@@ -3615,7 +3624,7 @@ function renderCodes(f) {
     if (!here.length) return "";
     return `<div class="section-title"><span>${escHtml(area)}</span></div><div class="codes-list">${here.map(c => `
       <div class="code-row${isDone(c.item) ? " done" : ""}">
-        <div><a class="step-link" href="#${c.card}" onclick="openLink(event, '${c.card}')">${escHtml(c.where)}</a>${isDone(c.item) ? " ✓" : ""}${c.note ? `<span class="code-note">${escHtml(c.note)}</span>` : ""}</div>
+        <div><a class="step-link" href="#${cardSlug(c.card)}" onclick="openLink(event, '${c.card}')">${escHtml(c.where)}</a>${isDone(c.item) ? " ✓" : ""}${c.note ? `<span class="code-note">${escHtml(c.note)}</span>` : ""}</div>
         <div class="code-value">${rich("[[?" + c.code + "]]", "code-" + c.card, { n: c.n })}</div>
       </div>`).join("")}</div>`;
   }).join("");
