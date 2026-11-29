@@ -161,8 +161,14 @@ for (const c of LIST) {
   else if (!plain(c.card).includes(c.code)) fail(c.card + ": code list differs from the card: " + c.code);
   if ((c.where + " " + (c.note || "")).includes(c.code)) fail(c.card + ": code shown outside its spoiler");
 }
-for (const it of ITEMS.filter(i => i.type === "puzzle")) for (const step of it.steps)
-  for (const m of step.matchAll(/\[\[\?([^\]]+)\]\]/g)) if (/\d{3}/.test(m[1]) && !LIST.some(c => m[1].includes(c.code))) fail(it.id + ": not in the codes list: " + m[1]);
+// A door number, not something you enter
+const NOT_LISTED = ["1329"];
+for (const it of ITEMS) for (const step of it.steps)
+  for (const m of step.matchAll(/\[\[\?([^\]]+)\]\]/g)) if (/\d{3}/.test(m[1]) && !NOT_LISTED.includes(m[1]) && !LIST.some(c => m[1].includes(c.code))) fail(it.id + ": not in the codes list: " + m[1]);
+
+for (const c of LIST) if (c.area && !ITEMS.some(i => i.area === c.area)) fail(c.card + ": unknown area " + c.area);
+if (!LIST.some(c => c.code === "1715" && c.area === "Sheriff's Office")) fail("the front door code belongs under the Sheriff's Office");
+for (const i of ["pz17", "pz18"]) if (!/Only Bonus Action/.test(id(i).req)) fail(i + ": say that only one guide gives the answer");
 
 if (errors.length) { console.error("FAIL\n" + errors.join("\n")); process.exit(1); }
 console.log("OK " + ITEMS.length + " cards, " + GEAR_ITEMS.length + " gear, v" + APP_VERSION);

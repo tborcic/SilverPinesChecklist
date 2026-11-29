@@ -369,7 +369,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.14.1";
+const APP_VERSION = "0.14.2";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -1753,7 +1753,7 @@ const ITEMS = [
   { id: "pz17", type: "puzzle", area: "Town Hall",
     title: "Town Hall Office Locker",
     requiresGear: ["g_crowbar", "g_th_office_key"],
-    req: "None.",
+    req: "Only Bonus Action gives this code.",
     guide: BA,
     desc: "Holds shotgun shells.",
     steps: [
@@ -1764,7 +1764,7 @@ const ITEMS = [
   { id: "pz18", type: "puzzle", area: "Town Hall",
     title: "Town Hall Clock",
     requiresGear: ["g_crowbar", "g_crank", "g_th_office_key"],
-    req: "Late in the game, with the Crank Handle.",
+    req: "Late in the game, with the Crank Handle. Only Bonus Action gives the time.",
     guide: BA,
     desc: "Opens a secret room with a memento.",
     steps: [
@@ -2948,7 +2948,7 @@ const CODES = [
   { card: "pz7", where: "Padlock, Ammo Zone back lot", code: "♠ ♥ ♣ ♦" },
   { card: "pz8", where: "Ammo Zone cage", code: "2367" },
   { card: "pz10", where: "Radio frequency: police car, then crashed truck", code: "86.6", note: "Mode buttons differ by guide: read the police car radio" },
-  { card: "pz10", where: "Sheriff's Office front door", code: "1715" },
+  { card: "pz10", where: "Sheriff's Office front door", code: "1715", area: "Sheriff's Office" },
   { card: "pz11", where: "Painting safe dial", code: "15, 7, 3, 10", note: "Change direction each time" },
   { card: "pz12", where: "Holding cell keypad", code: "3100" },
   { card: "pz14", where: "Supervisor's lockbox", code: "1C, 3A, 2A, 3C" },
@@ -3041,6 +3041,7 @@ const notesOpen = new Set();
 const revealed = new Set(); // spoilers clicked this visit
 let forceShowId = null;
 let jumpFilterSig = null;
+let codesView = false;
 
 // Rebuild state from known-good values only. Used on load and on import,
 // so a hand-edited save file cannot inject anything into the page.
@@ -3069,8 +3070,12 @@ setState({
   checked: load(KEYS.checked, []), substeps: load(KEYS.sub, []), openSteps: load(KEYS.open, []), gear: load(KEYS.gear, []),
   notes: load(KEYS.notes, {}), ui: load(KEYS.ui, {}), invOpen: load(KEYS.inv, true), hideCompleted: load(KEYS.hide, true)
 });
-// The items panel is very long on a phone, so it starts closed there on every visit
-if (window.matchMedia && window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-height: 600px)").matches) invOpen = false;
+// The items panel is very long on a phone, so it starts closed there on every visit.
+// invOpen is your saved choice; these two only hide the panel for now.
+function onPhone() { return Boolean(window.matchMedia && window.matchMedia("(max-width: 760px), (pointer: coarse) and (max-height: 600px)").matches); }
+let panelHidden = onPhone();
+let codesPanel = false; // opened by hand while the codes list is showing
+function panelShown() { return codesView ? codesPanel : invOpen && !panelHidden; }
 
 function save() {
   try {
@@ -3144,7 +3149,11 @@ function setAllGear(checked) {
   syncCollections();
   save(); render();
 }
-function toggleInventoryPanel() { invOpen = !invOpen; save(); renderInventory(); }
+function toggleInventoryPanel() {
+  if (codesView) codesPanel = !codesPanel;
+  else { invOpen = !panelShown(); panelHidden = false; save(); }
+  renderInventory();
+}
 function toggleItem(id) {
   const now = !checkedSet.has(id);
   markItemChecked(id, now);
@@ -3176,8 +3185,19 @@ function toggleSubStep(subId, parentId) {
   save(); render();
   if (finishes) showSection(parentId, before);
 }
-function toggleStepsPanel(id) { if (openStepsSet.has(id)) openStepsSet.delete(id); else openStepsSet.add(id); save(); render(); }
-function toggleAllSteps(expand) { if (expand) ITEMS.forEach(i => openStepsSet.add(i.id)); else openStepsSet.clear(); save(); render(); }
+// A search opens every match; closing one is remembered only until the search changes
+const closedInSearch = new Set();
+let lastQuery = "";
+function toggleStepsPanel(id) {
+  const set = readFilters().query ? closedInSearch : openStepsSet;
+  if (!set.delete(id)) set.add(id);
+  save(); render();
+}
+function toggleAllSteps(expand) {
+  if (expand) { ITEMS.forEach(i => openStepsSet.add(i.id)); closedInSearch.clear(); }
+  else { openStepsSet.clear(); if (readFilters().query) ITEMS.forEach(i => closedInSearch.add(i.id)); }
+  save(); render();
+}
 function toggleNotes(id) { if (notesOpen.has(id)) notesOpen.delete(id); else notesOpen.add(id); render(); }
 function setNote(id, value) {
   if (value.trim()) notes[id] = value; else delete notes[id];
@@ -3192,12 +3212,11 @@ function onSpoilersChange() {
 }
 function onOwnedOnlyChange() { ui.ownedOnly = document.getElementById("owned-only-filter").checked; forceShowId = null; save(); render(); }
 function onHideCompletedChange() { hideCompleted = document.getElementById("hide-completed-filter").checked; forceShowId = null; save(); render(); }
-let codesView = false;
 function toggleCodesView() {
   codesView = !codesView;
   forceShowId = null;
-  if (codesView) invOpen = false; // the items panel would push the list far down
-  save(); render();
+  codesPanel = false; // the items panel would push the list far down
+  render();
   if (codesView) scrollBelowHeader(document.getElementById("app"));
 }
 function onGroupChange() { ui.group = document.getElementById("group-mode").value; save(); render(); }
@@ -3256,7 +3275,9 @@ function checkSave(data) {
 function applyImport(data) {
   checkSave(data);
   const spoilers = ui.spoilers; // an imported file never switches spoilers on
-  setState(data); ui.spoilers = spoilers; save(); render();
+  setState(data); ui.spoilers = spoilers;
+  if (onPhone()) panelHidden = true;
+  save(); render();
 }
 function importProgress(input) {
   const file = input.files && input.files[0];
@@ -3293,7 +3314,7 @@ function rich(text, id, counter) {
 }
 
 function renderInventory() {
-  document.getElementById("inventory-panel").style.display = invOpen ? "block" : "none";
+  document.getElementById("inventory-panel").style.display = panelShown() ? "block" : "none";
   document.getElementById("owned-summary").textContent = `${ownedGearSet.size} / ${GEAR_ITEMS.length} on hand`;
   const groups = {};
   for (const g of GEAR_ITEMS) (groups[g.group] = groups[g.group] || []).push(g);
@@ -3343,7 +3364,7 @@ function unlockRow(id, list) {
 
 function renderCard(item, query) {
   const done = isDone(item);
-  const open = openStepsSet.has(item.id) || Boolean(query);
+  const open = query ? !closedInSearch.has(item.id) : openStepsSet.has(item.id);
   const missing = missingCount(item);
   const counter = { n: 0 };
   const desc = rich(item.desc, item.id, counter);
@@ -3461,12 +3482,12 @@ function scrollBelowHeader(el) {
 function renderCodes(f) {
   shownSections = [];
   const seen = {}; // codes are numbered per card so each reveals on its own
-  const rows = CODES.map(c => ({ ...c, item: ITEM_BY_ID[c.card], n: (seen[c.card] = (seen[c.card] ?? -1) + 1) }))
-    .filter(c => (f.area === "all" || c.item.area === f.area) &&
-      (!f.query || [c.where, c.note || "", c.item.title, c.item.area].join(" ").toLowerCase().includes(f.query)));
+  const rows = CODES.map(c => ({ ...c, item: ITEM_BY_ID[c.card], area: c.area || ITEM_BY_ID[c.card].area, n: (seen[c.card] = (seen[c.card] ?? -1) + 1) }))
+    .filter(c => (f.area === "all" || c.area === f.area) &&
+      (!f.query || [c.where, c.note || "", c.item.title, c.area].join(" ").toLowerCase().includes(f.query)));
   if (!rows.length) return `<div class="empty-state">No codes match.</div>`;
   return areaOrder([...new Set(ITEMS.map(i => i.area))]).map(area => {
-    const here = rows.filter(c => c.item.area === area);
+    const here = rows.filter(c => c.area === area);
     if (!here.length) return "";
     return `<div class="section-title"><span>${escHtml(area)}</span></div><div class="codes-list">${here.map(c => `
       <div class="code-row${isDone(c.item) ? " done" : ""}">
@@ -3520,6 +3541,8 @@ function renderChecklist(f) {
 function render() {
   // A jumped-to card stays visible only until a filter or search changes
   if (forceShowId && JSON.stringify(readFilters()) !== jumpFilterSig) forceShowId = null;
+  const query = readFilters().query;
+  if (query !== lastQuery) { lastQuery = query; closedInSearch.clear(); }
   const y = window.scrollY;
   renderInventory();
   updateStats();

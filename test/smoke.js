@@ -187,6 +187,40 @@ assert.deepStrictEqual(panelAtStart(true, null), ["none", "block"], "closed on a
 assert.deepStrictEqual(panelAtStart(false, null), ["block", "none"], "open on a wide screen");
 assert.deepStrictEqual(panelAtStart(false, "false"), ["none", "block"], "a wide screen remembers closed");
 
+// The phone rule never overwrites the saved choice, and an import does not reopen the panel
+const phoneRun = isPhone => {
+  const made = {}, kept = { sp_inv_open: "true" };
+  const get = id => made[id] || (made[id] = { value: defaults[id] || "", checked: false, innerHTML: "", textContent: "", style: {}, classList: { add() {}, remove() {} }, scrollIntoView() {} });
+  const fresh = vm.createContext({ ...ctx, document: { ...ctx.document, getElementById: get },
+    window: { ...ctx.window, matchMedia: () => ({ matches: isPhone }) },
+    localStorage: { getItem: k => (k in kept ? kept[k] : null), setItem: (k, v) => { kept[k] = v; } } });
+  vm.runInContext(block("data"), fresh);
+  vm.runInContext(block("app") + "\n;this.api = { toggleItem, applyImport, buildExport };", fresh);
+  fresh.api.toggleItem("k1");
+  const afterTick = [kept.sp_inv_open, fresh.api.buildExport().invOpen];
+  fresh.api.applyImport({ app: "silver-pines-checklist", invOpen: true });
+  return [...afterTick, get("inventory-panel").style.display];
+};
+assert.deepStrictEqual(phoneRun(true), ["true", true, "none"], "phone: " + JSON.stringify(phoneRun(true)));
+assert.deepStrictEqual(phoneRun(false), ["true", true, "block"]);
+
+// Hide Steps works while searching, and a new search opens the steps again
+T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
+const stepsShown = id => el("app").innerHTML.split('id="item-' + id + '"')[1].split('id="item-')[0].includes('class="sub-checklist open"');
+const press = id => vm.runInContext("toggleStepsPanel", ctx)(id);
+el("search").value = "radio"; render();
+assert(stepsShown("pz1"), "a search opens the steps");
+press("pz1");
+assert(!stepsShown("pz1"), "Hide Steps hides them");
+assert.strictEqual(T.buildExport().openSteps.length, 0, "without touching what is saved");
+press("pz1");
+assert(stepsShown("pz1"), "and Steps shows them again");
+press("pz1"); el("search").value = "radio b"; render();
+assert(stepsShown("pz1"), "a new search starts open");
+T.toggleAllSteps(false);
+assert(!stepsShown("pz1"), "Collapse All works during a search");
+el("search").value = ""; render();
+
 // The Steps button carries no "done so far" count
 T.applyImport({ app: "silver-pines-checklist" });
 const labels = [...el("app").innerHTML.matchAll(/class="toggle-steps-btn" onclick="toggleStepsPanel[^>]*>([^<]*)</g)].map(m => m[1]);
@@ -207,7 +241,15 @@ assert.strictEqual(el("inventory-panel").style.display, "none", "pressing it clo
 assert.strictEqual(el("codes-view").textContent, "Back to Cards");
 codesOn(false);
 assert.strictEqual(el("codes-view").textContent, "Codes List");
-assert.strictEqual(el("inventory-panel").style.display, "none", "leaving does not reopen the panel");
+assert.strictEqual(el("inventory-panel").style.display, "block", "going back shows the panel as you left it");
+assert.strictEqual(store.sp_inv_open, "true", "the codes list does not change your saved choice");
+codesOn(true);
+vm.runInContext("toggleInventoryPanel()", ctx);
+assert.strictEqual(el("inventory-panel").style.display, "block", "the panel can still be opened among the codes");
+vm.runInContext("toggleInventoryPanel()", ctx);
+assert.strictEqual(el("inventory-panel").style.display, "none");
+codesOn(false);
+assert.strictEqual(store.sp_inv_open, "true", "and that is not saved either");
 codesOn(true);
 assert.strictEqual(rows(), CODES.length, "every code has a row, whatever you own: " + rows());
 assert(!el("app").innerHTML.includes("6671") && !el("app").innerHTML.includes("55266624"), "codes start hidden");
