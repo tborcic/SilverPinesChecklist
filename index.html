@@ -275,6 +275,8 @@
       background: rgba(168, 85, 247, 0.12); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.35);
     }
     .link-chip:hover { border-color: var(--accent); background: rgba(168, 85, 247, 0.25); }
+    a.link-chip, a.gear-chip { text-decoration: none; }
+    a.gear-chip.clickable { text-decoration: underline dotted; }
     .link-chip.done { opacity: 0.55; text-decoration: line-through; }
     .step-link { color: var(--accent); text-decoration: underline; cursor: pointer; }
     .gear-chip.clickable { cursor: pointer; text-decoration: underline dotted; }
@@ -402,7 +404,7 @@
 
 <script id="data">
 // Bump this on each release; it is shown next to the title and saved in exports.
-const APP_VERSION = "0.15.2";
+const APP_VERSION = "0.16.0";
 
 // Things you carry that other cards need. "how" is only for gear with no card.
 const GEAR_ITEMS = [
@@ -3134,6 +3136,15 @@ let panelHidden = onPhone();
 let codesPanel = false; // opened by hand while the codes list is showing
 function panelShown() { return codesView ? codesPanel : invOpen && !panelHidden; }
 
+// With two tabs open, each saves everything it holds, so take over what the other one changed
+window.addEventListener("storage", e => {
+  if (e.key && !e.key.startsWith("sp_")) return;
+  const view = { ui, invOpen, hideCompleted, openStepsSet };
+  setState({ checked: load(KEYS.checked, []), substeps: load(KEYS.sub, []), gear: load(KEYS.gear, []), notes: load(KEYS.notes, {}) });
+  ({ ui, invOpen, hideCompleted, openStepsSet } = view);
+  render();
+});
+
 function save() {
   try {
     const out = {
@@ -3299,6 +3310,24 @@ function toggleCodesView() {
 function onGroupChange() { ui.group = document.getElementById("group-mode").value; save(); render(); }
 function onSortChange() { ui.sort = document.getElementById("sort-mode").value; save(); render(); }
 
+// Links inside the page are real links ("#id"), so middle click or Ctrl+click opens a new tab.
+// A plain click stays on this page.
+function openLink(e, id) {
+  e.stopPropagation();
+  if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  jumpTo(id);
+}
+// A tab opened from such a link starts at that card
+function openFromAddress() {
+  const id = typeof location === "undefined" ? "" : location.hash.slice(1);
+  if (!Object.hasOwn(ITEM_BY_ID, id)) return;
+  forceShowId = id;
+  jumpFilterSig = JSON.stringify(readFilters());
+  render();
+  const el = document.getElementById(`item-${id}`);
+  if (el) { el.scrollIntoView({ block: "center" }); el.classList.add("flash"); }
+}
 function jumpTo(id) {
   if (!ITEM_BY_ID[id]) return;
   // Remember where we were so the browser Back button returns here
@@ -3375,7 +3404,7 @@ function importProgress(input) {
 // ==================== RENDERING ====================
 function itemLink(id) {
   const it = ITEM_BY_ID[id];
-  return `<span class="link-chip ${isDone(it) ? "done" : ""}" role="button" tabindex="0" onclick="jumpTo('${id}')">${escHtml(it.title)}</span>`;
+  return `<a class="link-chip ${isDone(it) ? "done" : ""}" href="#${id}" onclick="openLink(event, '${id}')">${escHtml(it.title)}</a>`;
 }
 // Escape a card's text, then turn markers into spoiler buttons and card links.
 // A hidden spoiler's text is not put into the page at all.
@@ -3387,7 +3416,7 @@ function rich(text, id, counter) {
         : `<button type="button" class="spoiler" onclick="event.preventDefault();event.stopPropagation();reveal('${id}',${n})">Show spoiler</button>`;
     })
     .replace(/\[\[(\w+)\|([^\]]+)\]\]/g, (m, to, label) =>
-      `<a class="step-link" role="button" tabindex="0" onclick="event.preventDefault();event.stopPropagation();jumpTo('${to}')">${label}</a>`);
+      `<a class="step-link" href="#${to}" onclick="openLink(event, '${to}')">${label}</a>`);
 }
 
 // Groups start closed; which ones you opened is remembered until reload
@@ -3419,7 +3448,7 @@ function renderInventory() {
       html += `
         <label class="inv-item ${own ? "owned" : ""}" title="${escHtml(src)}">
           <input type="checkbox" ${own ? "checked" : ""} ${isComputed(g.id) ? "disabled" : ""} onchange="toggleGear('${g.id}')" />
-          <span class="inv-text"><span class="inv-label">${escHtml(g.label)}</span><span class="inv-how">${escHtml(src)}</span>${card ? `<span class="inv-jump"><a href="#" onclick="event.preventDefault();event.stopPropagation();jumpTo('${card}')">${escHtml(ITEM_BY_ID[card].title)}</a></span>` : ""}</span>
+          <span class="inv-text"><span class="inv-label">${escHtml(g.label)}</span><span class="inv-how">${escHtml(src)}</span>${card ? `<span class="inv-jump"><a href="#${card}" onclick="openLink(event, '${card}')">${escHtml(ITEM_BY_ID[card].title)}</a></span>` : ""}</span>
         </label>`;
     }
     html += `</div>`;
@@ -3469,8 +3498,9 @@ function renderCard(item, query, heading) {
     const ids = Array.isArray(r) ? r : [r];
     const src = ids.map(id => GEAR_TO_CARD[id]).find(Boolean);
     const tip = ids.map(id => `${gearName(id)}: ${gearSourceText(id)}`).join(" | ");
-    const click = !own && src ? ` clickable" role="button" tabindex="0" onclick="jumpTo('${src}')` : "";
-    return `<span class="gear-chip ${own ? "have" : "need"}${click}" title="${escHtml(tip)}">${own ? "✓" : "✗"} ${escHtml(reqLabel(r))}</span>`;
+    const link = !own && src;
+    const open = link ? `a class="gear-chip need clickable" href="#${src}" onclick="openLink(event, '${src}')"` : `span class="gear-chip ${own ? "have" : "need"}"`;
+    return `<${open} title="${escHtml(tip)}">${own ? "✓" : "✗"} ${escHtml(reqLabel(r))}</${link ? "a" : "span"}>`;
   }).join("");
 
   // For every missing requirement: where it comes from, shown in the open
@@ -3585,7 +3615,7 @@ function renderCodes(f) {
     if (!here.length) return "";
     return `<div class="section-title"><span>${escHtml(area)}</span></div><div class="codes-list">${here.map(c => `
       <div class="code-row${isDone(c.item) ? " done" : ""}">
-        <div><a class="step-link" role="button" tabindex="0" onclick="jumpTo('${c.card}')">${escHtml(c.where)}</a>${isDone(c.item) ? " ✓" : ""}${c.note ? `<span class="code-note">${escHtml(c.note)}</span>` : ""}</div>
+        <div><a class="step-link" href="#${c.card}" onclick="openLink(event, '${c.card}')">${escHtml(c.where)}</a>${isDone(c.item) ? " ✓" : ""}${c.note ? `<span class="code-note">${escHtml(c.note)}</span>` : ""}</div>
         <div class="code-value">${rich("[[?" + c.code + "]]", "code-" + c.card, { n: c.n })}</div>
       </div>`).join("")}</div>`;
   }).join("");
@@ -3677,6 +3707,7 @@ document.addEventListener("keydown", e => {
 }
 
 render();
+openFromAddress();
 </script>
 </body>
 </html>

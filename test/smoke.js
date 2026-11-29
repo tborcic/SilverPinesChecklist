@@ -366,4 +366,59 @@ for (const labels of grids) {
   assert.deepStrictEqual(labels, sorted, "A to Z, but starts " + labels.slice(0, 3).join(" | "));
 }
 
+// ---- every link inside the page is a real link, so middle click opens it in a new tab
+T.applyImport({ app: "silver-pines-checklist", ui: { ownedOnly: false } });
+el("inv-search").value = ""; render();
+const everything = () => el("app").innerHTML + el("inventory-grid-container").innerHTML;
+const jumps = html => [...html.matchAll(/<(\w+)[^<>]*?(?:jumpTo|openLink)\([^<>]*>/g)];
+const checkLinks = (where, text) => {
+  const found = jumps(text);
+  assert(found.length > 0, where + ": links found");
+  for (const m of found) {
+    assert.strictEqual(m[1], "a", where + " is not a link: " + m[0]);
+    const target = m[0].match(/openLink\(event, ?'([a-z0-9]+)'\)/);
+    assert(target && m[0].includes('href="#' + target[1] + '"'), where + " has no address: " + m[0]);
+  }
+};
+checkLinks("cards and items", everything());
+vm.runInContext("toggleCodesView()", ctx);
+checkLinks("codes list", el("app").innerHTML);
+vm.runInContext("toggleCodesView()", ctx);
+
+// a plain click stays on the page; middle, Ctrl and Shift clicks are left to the browser
+const click = extra => {
+  const e = { button: 0, prevented: false, preventDefault() { this.prevented = true; }, stopPropagation() {}, ...extra };
+  el("app").innerHTML = "";
+  vm.runInContext("openLink", ctx)(e, "k17");
+  return [e.prevented, el("app").innerHTML.includes('id="item-k17"')];
+};
+T.applyImport({ app: "silver-pines-checklist" });
+assert.deepStrictEqual(click({}), [true, true], "left click jumps");
+for (const extra of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { button: 1 }]) {
+  T.applyImport({ app: "silver-pines-checklist" });
+  assert.deepStrictEqual(click(extra), [false, false], "left to the browser: " + JSON.stringify(extra));
+}
+
+// ---- the new tab opens on that card, and the two tabs share ticks
+const listeners = {};
+const tab = (hash, shared) => {
+  const made = {};
+  const get = id => made[id] || (made[id] = { value: defaults[id] || "", checked: false, innerHTML: "", textContent: "", style: {}, classList: { add() {}, remove() {} }, scrollIntoView() {} });
+  const heard = {};
+  const fresh = vm.createContext({ ...ctx, document: { ...ctx.document, getElementById: get },
+    location: { hash }, window: { ...ctx.window, addEventListener: (n, f) => { heard[n] = f; } },
+    localStorage: { getItem: k => (k in shared ? shared[k] : null), setItem: (k, v) => { shared[k] = v; } } });
+  vm.runInContext(block("data"), fresh);
+  vm.runInContext(block("app") + "\n;this.api = { toggleItem, buildExport };", fresh);
+  return { get, heard, api: fresh.api };
+};
+const shared = {};
+assert(tab("#k17", shared).get("app").innerHTML.includes('id="item-k17"'), "the address opens its card, even one you cannot do yet");
+for (const bad of ["#nothing", "#__proto__", ""]) tab(bad, shared);
+const one = tab("", shared), two = tab("", shared);
+two.api.toggleItem("k1");
+one.heard.storage({ key: "sp_checked" });
+one.api.toggleItem("k2");
+assert.deepStrictEqual(Array.from(one.api.buildExport().checked).sort(), ["k1", "k2"], "a tick made in the other tab is not lost");
+
 console.log("OK smoke");
